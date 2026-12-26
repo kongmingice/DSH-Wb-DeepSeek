@@ -1,0 +1,104 @@
+name: release-sign
+
+# Stable promotion is a second, explicit decision after prepare-release and
+# publication. Neither main pushes nor pull requests can dispatch it.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 已公开的正式版本号（不带 v）
+        required: true
+        type: string
+      release_sha:
+        description: 已核对的发布标签对应的完整提交 SHA
+        required: true
+        type: string
+      sequence:
+        description: 下一稳定渠道序号（首次为 1）
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ofm-promote-stable
+  cancel-in-progress: false
+
+env:
+  RELEASE_VERSION: ${{ inputs.version }}
+  RELEASE_SHA: ${{ inputs.release_sha }}
+  RELEASE_SEQUENCE: ${{ inputs.sequence }}
+
+jobs:
+  release-tests:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.release_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: 仅在无签名材料的隔离 runner 上运行发布代码
+        run: |
+          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
+          npm ci --ignore-scripts
+          npm ci --prefix packages/standalone --ignore-scripts
+          node scripts/test-all.mjs --mode all
+
+  promote:
+    needs: release-tests
+    if: github.ref == 'refs/heads/main'
+    environment: release-signing
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: 核对公开 Release 和标签，禁止把候选或预发布版本提升为正式版
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$RELEASE_SEQUENCE" =~ ^[1-9][0-9]*$ ]]
+          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse origin/main)" = "$GITHUB_SHA"
+          tag="v$RELEASE_VERSION"
+          test "$(git rev-parse "refs/tags/$tag^{commit}")" = "$RELEASE_SHA"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" |
+            jq -e --arg tag "$tag" '.tag_name == $tag and .draft == false and .prerelease == false and .published_at != null'
+          if git show-ref --quiet --verify refs/remotes/origin/channels; then
+            echo "CHANNEL_PARENT=$(git rev-parse refs/remotes/origin/channels)" >> "$GITHUB_ENV"
+          else
+            test "$RELEASE_SEQUENCE" = 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: 仅受信 main 脚本读取 Git 对象并签署指针
+        id: channel
+        env:
+          OFM_RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_MANIFEST_PRIVATE_KEY }}
+        run: node scripts/promote-stable.mjs prepare
+      - name: 只快进 channels 并回读远端 Git 对象
+        env:
+          GH_TOKEN: ${{ secrets.OFM_RELEASE_PUSH_TOKEN }}
+          EXPECTED_CHANNEL: ${{ steps.channel.outputs.commit }}
+        run: |
+          test -n "$GH_TOKEN"
+          [[ "$EXPECTED_CHANNEL" =~ ^[0-9a-f]{40}$ ]]
+          gh auth setup-git
+          git fetch --no-tags origin "refs/tags/v$RELEASE_VERSION"
+          test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$RELEASE_SHA"
+          git push origin "$EXPECTED_CHANNEL:refs/heads/channels"
+          git fetch --no-tags origin refs/heads/channels:refs/remotes/origin/channels
+          node scripts/promote-stable.mjs verify
