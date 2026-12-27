@@ -24,6 +24,10 @@ Wb-DeepSeek 是基于 Our Free Model 移植修改的 DeepSeek Harness（DSH）�
 - 插件显示名称统一为 **Wb-DeepSeek**，包括设置页、图标、提示文案以及 DSH 插件清单读取的语言元数据。
 - 保留原有技术包名、插件 ID、数据目录与网关端口，升级不会破坏已有安装、账号与配置。
 
+## 下载
+
+安装包与校验文件见 [Releases](https://github.com/kongmingice/Wb-DeepSeek/releases)。
+
 ## 安装与使用
 
 1. 在 DSH 中安装 Wb-DeepSeek 插件包，按提示重载或重启 DSH。
