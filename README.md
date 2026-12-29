@@ -2,6 +2,8 @@
 
 Wb-DeepSeek 是基于 Our Free Model 移植修改的 DeepSeek Harness（DSH）插件：在 DSH 内安装后，登录 WorkBuddy 账号即可使用，无需其他操作。
 
+仓库与安装包名称为 **DSH-Wb-DeepSeek**，插件设置页显示的品牌名保持 **Wb-DeepSeek**。
+
 ## 功能
 
 ### 只保留 CodeBuddy 与 WorkBuddy

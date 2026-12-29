@@ -20,7 +20,7 @@
  * the page survives a scheme switch.
  */
 window.__ModuleLoader__.load({
-  id: 'dsh-wb-deepseek',
+  id: 'DSH-Wb-DeepSeek',
   factory: require => {
     const module = { exports: {} }
     const exports = module.exports

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Wb-DeepSeek",
+    "title": "DSH-Wb-DeepSeek",
     "description": "Wb-DeepSeek is a local AI model gateway that connects CodeBuddy and WorkBuddy channels inside DeepSeek Harness, with model management, usage analytics, auto check-in, and an OpenAI-compatible API."
   }
 }

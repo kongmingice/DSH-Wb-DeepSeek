@@ -2,7 +2,13 @@
 
 本文记录 Wb-DeepSeek 插件的功能改动。
 
-当前修订：`wb-deepseek` 修订 18（包版本 `3.2.7`）
+当前修订：`wb-deepseek` 修订 19（包版本 `3.2.8`）
+
+## 修订 19
+
+- 仓库、npm 技术包名与安装后的包目录统一改为 **DSH-Wb-DeepSeek**。
+- DSH 插件清单显示名为 **DSH-Wb-DeepSeek**；插件设置页、图标与界面品牌仍显示 **Wb-DeepSeek**。
+- 安装包更名为 `DSH-Wb-DeepSeek-3.2.8.tgz`，内部 API、数据目录与 `wb-buddy` / `wb-workbuddy` 提供方保持不变。
 
 ## 修订 18
 

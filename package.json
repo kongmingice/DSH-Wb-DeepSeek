@@ -1,16 +1,16 @@
 {
-  "name": "dsh-wb-deepseek",
-  "version": "3.2.7",
+  "name": "DSH-Wb-DeepSeek",
+  "version": "3.2.8",
   "private": true,
   "type": "module",
   "description": "Wb-DeepSeek — DeepSeek Harness 插件，在 DSH 内通过 CodeBuddy 与 WorkBuddy 账号使用模型，提供自动签到、用量看板与本地网关。",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/kongmingice/Wb-DeepSeek.git"
+    "url": "git+https://github.com/kongmingice/DSH-Wb-DeepSeek.git"
   },
-  "homepage": "https://github.com/kongmingice/Wb-DeepSeek",
+  "homepage": "https://github.com/kongmingice/DSH-Wb-DeepSeek",
   "bugs": {
-    "url": "https://github.com/kongmingice/Wb-DeepSeek/issues"
+    "url": "https://github.com/kongmingice/DSH-Wb-DeepSeek/issues"
   },
   "main": "./index.js",
   "exports": {
