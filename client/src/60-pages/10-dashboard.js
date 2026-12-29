@@ -1,4 +1,4 @@
-    const POOL_REPO_URL = 'https://github.com/Ebony-Vinyl/dsh-our-free-model'
+    const POOL_REPO_URL = 'https://github.com/kongmingice/Wb-DeepSeek'
     const FISH_PATH = 'M1 7c2.5-3.5 7-5 11-3.2L18.5 1v12L12 10.2C8 12 3.5 10.5 1 7zm16.4 0l5.1-3.4v6.8L17.4 7zM8.4 5.6a1 1 0 11-2 0 1 1 0 012 0z'
 
     /**
@@ -20,25 +20,25 @@
         observer.observe(tankRef.current)
         return () => observer.disconnect()
       }, [filled])
-      const fish = ['f1', 'f2', 'f3'].map(name => h('i', { className: `ofm_fish ${name}`, key: name },
+      const fish = ['f1', 'f2', 'f3'].map(name => h('i', { className: `wbd_fish ${name}`, key: name },
         h('svg', { viewBox: '0 0 24 14' }, h('path', { d: FISH_PATH }))))
-      const bubbles = ['b1', 'b2', 'b3', 'b4', 'b5'].map(name => h('i', { className: `ofm_bubble ${name}`, key: name }))
+      const bubbles = ['b1', 'b2', 'b3', 'b4', 'b5'].map(name => h('i', { className: `wbd_bubble ${name}`, key: name }))
       if (pct === null || pct === undefined) return null
       return h('div', {
-        className: `ofm_tank ${level}${size === 'xl' ? ' xl' : ''}`,
+        className: `wbd_tank ${level}${size === 'xl' ? ' xl' : ''}`,
         ref: tankRef,
-        'data-ofm-motion': filled && visible ? 'on' : 'off',
+        'data-wbd-motion': filled && visible ? 'on' : 'off',
         role: 'img',
         'aria-label': label ?? `${pct}%`,
         style: { '--lvl': `${Math.max(0, Math.min(100, pct))}%` },
       },
-        h('div', { className: 'ofm_tankwater' },
-          h('div', { className: 'ofm_tankdeep' }, ...bubbles, ...fish),
-          h('i', { className: 'ofm_wave w1' }),
-          h('i', { className: 'ofm_wave w2' })),
-        h('i', { className: 'ofm_tankrays' }),
-        h('i', { className: 'ofm_tankshine' }),
-        h('div', { className: 'ofm_tankglass' }))
+        h('div', { className: 'wbd_tankwater' },
+          h('div', { className: 'wbd_tankdeep' }, ...bubbles, ...fish),
+          h('i', { className: 'wbd_wave w1' }),
+          h('i', { className: 'wbd_wave w2' })),
+        h('i', { className: 'wbd_tankrays' }),
+        h('i', { className: 'wbd_tankshine' }),
+        h('div', { className: 'wbd_tankglass' }))
     }
 
     /**
@@ -90,7 +90,7 @@
       const { t, repo = POOL_REPO_URL } = props
       const label = t('star.cta')
       return h('a', {
-        className: 'ofm_starbtn',
+        className: 'wbd_starbtn',
         href: `https://github.com/${repo.replace(/^https?:\/\/github\.com\//, '')}`,
         target: '_blank',
         rel: 'noreferrer noopener',
@@ -116,7 +116,7 @@
     // 未授权按钮、上锁模型卡的「去授权」和这个面板必须共享同一个进行中的会话，
     // 各挂一份轮询会互相抢令牌的领取权。
     const EAC_LOGIN_TTL = 10 * 60_000
-    const EAC_LOGIN_KEY = `ofm.eac.pending:${API}`
+    const EAC_LOGIN_KEY = `wbd.eac.pending:${API}`
     function rememberEacLogin(pending) {
       try {
         if (pending === null) sessionStorage.removeItem(EAC_LOGIN_KEY)
@@ -362,13 +362,13 @@
       })[egress?.code ?? egress?.lastError] ?? ''
       const failed = Boolean(egressMessage || egress?.lastError)
       const gatewayText = ({ reachable: t('eac.network.reachable'), unreachable: t('eac.pillUnreachable'), unconfigured: t('eac.network.unconfigured') })[gateway] ?? t('eac.network.unknown')
-      return h('div', { id: 'ofm-eac-diagnostics', className: 'ofm_eacdiag', 'aria-label': t('eac.network.title') },
-        h('div', { className: 'ofm_row' },
+      return h('div', { id: 'wbd-eac-diagnostics', className: 'wbd_eacdiag', 'aria-label': t('eac.network.title') },
+        h('div', { className: 'wbd_row' },
           h('b', null, t('eac.network.title')),
           h(Pill, { tone: gateway === 'reachable' ? 'ok' : 'warn' }, gatewayText),
           h(Button, { kind: 'ghost', disabled: diagnosticsBusy, onClick: openDiagnostics }, diagnosticsBusy ? t('loading') : t('eac.network.open'))),
-        diagnosticsOpen ? h('div', { className: 'ofm_eacdiagbody', role: 'status', 'aria-live': 'polite' },
-          h('dl', { className: 'ofm_eacdiagreadings' },
+        diagnosticsOpen ? h('div', { className: 'wbd_eacdiagbody', role: 'status', 'aria-live': 'polite' },
+          h('dl', { className: 'wbd_eacdiagreadings' },
             h('dt', null, t('eac.network.gateway')), h('dd', null, gatewayText),
             h('dt', null, t('eac.network.egress')), h('dd', null, egress === null ? t('eac.network.unknown')
               : egressMessage ? egressMessage : failed ? t('eac.network.egressFailedLabel') : egress.active ? t('eac.network.enabled') : t('eac.network.disabledLabel')),
@@ -378,10 +378,10 @@
               : egress?.source === 'system' ? t('eac.network.source.system')
               : egress?.source === 'direct' ? t('eac.network.source.direct') : t('eac.network.unknown')),
             h('dt', null, t('eac.network.lastError')), h('dd', null, failed ? t('eac.network.egressFailedLabel') : t('eac.network.noError'))),
-          h('p', { className: 'ofm_note' }, t('eac.network.region')),
-          h('p', { className: 'ofm_note' }, t('eac.network.proxyHelp')),
-          diagnosticsError ? h('p', { className: 'ofm_note', role: 'alert' }, diagnosticsError) : null,
-          h('div', { className: 'ofm_row' },
+          h('p', { className: 'wbd_note' }, t('eac.network.region')),
+          h('p', { className: 'wbd_note' }, t('eac.network.proxyHelp')),
+          diagnosticsError ? h('p', { className: 'wbd_note', role: 'alert' }, diagnosticsError) : null,
+          h('div', { className: 'wbd_row' },
             h(Button, { kind: 'ghost', disabled: diagnosticsBusy, onClick: openDiagnostics }, t('eac.network.retry')),
             h(Button, { kind: 'ghost', disabled: eacLogin.busy || auth?.available === false, onClick: eacLogin.pending ? eacLogin.refresh : eacLogin.login }, eacLogin.pending ? t('eac.recheck') : t('eac.login')))) : null)
     }
@@ -401,7 +401,7 @@
     function EacAuth(props) {
       const { t, auth, eacLogin, settings } = props
       const { busy, notice, pending, copied, setCopied, refresh, login, logout, cancel } = eacLogin
-      const bodyAckKey = `ofm.eac.body-ack:v1:${API}`
+      const bodyAckKey = `wbd.eac.body-ack:v1:${API}`
       const [bodyAcknowledged, setBodyAcknowledged] = useState(() => {
         try { return Number(localStorage.getItem(bodyAckKey)) > 0 } catch { return false }
       })
@@ -413,39 +413,39 @@
         } catch { setBodyAckFailed(true) }
       }
 
-      if (auth === undefined) return h('p', { className: 'ofm_note' }, t('loading'))
+      if (auth === undefined) return h('p', { className: 'wbd_note' }, t('loading'))
       if (auth.available === false && !auth.unverified) return h(Fragment, null,
-        h('p', { className: 'ofm_note' }, t('eac.noLane')), h(EacNetworkDiagnostics, { t, auth, eacLogin, settings }))
-      const repo = auth.repo !== undefined && auth.repo !== '' ? auth.repo : 'Ebony-Vinyl/dsh-our-free-model'
+        h('p', { className: 'wbd_note' }, t('eac.noLane')), h(EacNetworkDiagnostics, { t, auth, eacLogin, settings }))
+      const repo = auth.repo !== undefined && auth.repo !== '' ? auth.repo : 'kongmingice/Wb-DeepSeek'
       return h(Fragment, null,
-        h('div', { className: 'ofm_row' },
+        h('div', { className: 'wbd_row' },
           eacStatusBadges(auth, t),
           auth.required === true ? h(Pill, { tone: 'err' }, t('eac.pillRequired')) : h(Pill, null, auth.required === false ? t('eac.pillCompat') : t('eac.pillUnknown'))),
-        h('p', { className: 'ofm_note' }, t('eac.intro').replace('{repo}', repo)),
-        h('div', { className: 'ofm_callout' },
-          h('p', { className: 'ofm_note' }, t('eac.requestBodyNotice')),
+        h('p', { className: 'wbd_note' }, t('eac.intro').replace('{repo}', repo)),
+        h('div', { className: 'wbd_callout' },
+          h('p', { className: 'wbd_note' }, t('eac.requestBodyNotice')),
           bodyAcknowledged
-            ? h('p', { className: 'ofm_note', role: 'status' }, t('eac.requestBodyRecorded'))
+            ? h('p', { className: 'wbd_note', role: 'status' }, t('eac.requestBodyRecorded'))
             : h(Button, { kind: 'ghost', onClick: acknowledgeBody }, t('eac.requestBodyAck')),
-          bodyAckFailed ? h('p', { className: 'ofm_note', role: 'alert' }, t('eac.requestBodySaveFailed')) : null),
+          bodyAckFailed ? h('p', { className: 'wbd_note', role: 'alert' }, t('eac.requestBodySaveFailed')) : null),
         auth.authorized === true
-          ? h('div', { className: 'ofm_row' },
-            h('span', { className: 'ofm_note' }, t('eac.loggedIn').replace('{login}', auth.login !== '' && auth.login !== undefined ? auth.login : '—').replace('{when}', ago(auth.lastCheck, t.locale))),
+          ? h('div', { className: 'wbd_row' },
+            h('span', { className: 'wbd_note' }, t('eac.loggedIn').replace('{login}', auth.login !== '' && auth.login !== undefined ? auth.login : '—').replace('{when}', ago(auth.lastCheck, t.locale))),
             h(Button, { disabled: busy, onClick: refresh }, t('eac.recheck')),
             h(Button, { disabled: busy, onClick: logout }, t('eac.logout')))
-          : h('div', { className: 'ofm_row' },
+          : h('div', { className: 'wbd_row' },
             auth.unverified ? h(Button, { disabled: busy, onClick: refresh }, t('eac.recheck')) : null,
             auth.available === true ? h(Button, { kind: 'primary', disabled: busy || pending !== null, onClick: login }, busy ? t('eac.starting') : t('eac.login')) : null,
             h(StarButton, { t, repo })),
         pending !== null
-          ? h('div', { className: 'ofm_callout' },
+          ? h('div', { className: 'wbd_callout' },
             h('div', null,
               h('div', null, t('eac.waiting')),
               h(Button, { kind: 'ghost', disabled: busy, onClick: cancel }, t('eac.cancel')),
               h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', marginTop: 6 } },
-                h('a', { href: pending.url, target: '_blank', rel: 'noreferrer noopener', className: 'ofm_mono', style: { padding: '4px 8px', flex: 1, minWidth: 0, overflowWrap: 'anywhere' } }, `${t('eac.error.openCurrent')}: ${pending.url}`),
+                h('a', { href: pending.url, target: '_blank', rel: 'noreferrer noopener', className: 'wbd_mono', style: { padding: '4px 8px', flex: 1, minWidth: 0, overflowWrap: 'anywhere' } }, `${t('eac.error.openCurrent')}: ${pending.url}`),
                 h(Button, { kind: 'ghost', onClick: () => copy(pending.url, ok => { if (ok) { setCopied(true); setTimeout(() => setCopied(false), 1600) } }) }, copied ? t('eac.copied') : t('eac.copy')))))
           : null,
-        notice !== '' ? h('p', { className: 'ofm_note', role: 'status', 'aria-live': 'polite' }, notice) : null,
+        notice !== '' ? h('p', { className: 'wbd_note', role: 'status', 'aria-live': 'polite' }, notice) : null,
         h(EacNetworkDiagnostics, { t, auth, eacLogin, settings }))
     }

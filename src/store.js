@@ -28,7 +28,7 @@ export function resolveDshHome() {
   return path.join(os.homedir(), '.dsh')
 }
 
-export const DATA_DIR_NAME = 'our-free-model'
+export const DATA_DIR_NAME = 'wb-deepseek'
 
 /** Bumped when the shape or the meaning of a stored field changes. */
 export const STATS_VERSION = 3
@@ -130,7 +130,7 @@ export class JsonStore {
       if (this.backupBeforeWrite) {
         const backup = backupCorruptJson(this.file)
         this.backupBeforeWrite = false
-        if (backup !== undefined) this.log?.(`our-free-model: saved the original ${path.basename(this.file)} as ${path.basename(backup)} before repairing it`)
+        if (backup !== undefined) this.log?.(`wb-deepseek: saved the original ${path.basename(this.file)} as ${path.basename(backup)} before repairing it`)
       }
       const temp = `${this.file}.${process.pid}.tmp`
       fs.writeFileSync(temp, JSON.stringify(this.value, undefined, 2), { mode: 0o600 })
@@ -149,7 +149,7 @@ export class JsonStore {
       this.dirty = true
       if (!this.writeFailed) {
         this.writeFailed = true
-        this.log?.(`our-free-model: could not persist ${path.basename(this.file)} (${error?.message ?? error}); changes are kept in memory only`)
+        this.log?.(`wb-deepseek: could not persist ${path.basename(this.file)} (${error?.message ?? error}); changes are kept in memory only`)
       }
     }
   }

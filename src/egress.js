@@ -1387,7 +1387,7 @@ export function normalizeSubscriptionInterval(value = 86400) {
 export function renderMihomoConfig({ subscription, subscriptionIntervalSeconds, mixedPort, apiPort, secret, auth, logFile }) {
   const interval = normalizeSubscriptionInterval(subscriptionIntervalSeconds)
   return [
-    '# Managed by dsh-our-free-model. Edits are overwritten on the next sync.',
+    '# Managed by dsh-wb-deepseek. Edits are overwritten on the next sync.',
     `mixed-port: ${mixedPort}`,
     // The outlet serves this plugin alone: a private loopback listener with no
     // LAN exposure, no system proxy and no TUN — only `egressFetch` reroutes.

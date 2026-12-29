@@ -25,7 +25,7 @@ export function publicModelRows(snapshot) {
       const efforts = effortsFor(entry, undefined, snapshot.settings.defaultMaxTokens)
       return {
         id: entry.id, object: 'model',
-        created: Math.floor(Date.now() / 1000), owned_by: 'our-free-model',
+        created: Math.floor(Date.now() / 1000), owned_by: 'wb-deepseek',
         ...(entry.channel === 'eac' ? {
           ...(entry.pinned ? { x_ofm_recommended: true } : {}),
           ...(entry.popular ? { x_ofm_popular: true } : {}),

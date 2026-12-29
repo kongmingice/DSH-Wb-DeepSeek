@@ -285,7 +285,7 @@ export async function readHead(stream, limit, { signal, timeoutMs }) {
 export function classifyStreamFailure(error, signal) {
   if (error instanceof UpstreamError) return error
   if (signal?.aborted === true || error?.name === 'AbortError') return new UpstreamError('request aborted', CODE.aborted)
-  return new UpstreamError(`our-free-model: upstream stream read failed: ${error?.message ?? error}${transportCause(error)}`, CODE.transport)
+  return new UpstreamError(`wb-deepseek: upstream stream read failed: ${error?.message ?? error}${transportCause(error)}`, CODE.transport)
 }
 
 // Settle the read as a failure before cancelling: cancel() can resolve a pending
@@ -302,7 +302,7 @@ function cancelBodyRead(reader) {
  */
 async function readBodyChunk(reader, signal, timeoutMs) {
   if (signal?.aborted) throw new UpstreamError('request aborted', CODE.aborted)
-  const timeout = () => new UpstreamError('our-free-model: upstream sent no bytes before its deadline', CODE.timeout)
+  const timeout = () => new UpstreamError('wb-deepseek: upstream sent no bytes before its deadline', CODE.timeout)
   const deadline = Date.now() + timeoutMs
   let timer
   let onAbort
@@ -493,7 +493,7 @@ export async function postStreamed({ path, body, session, attributionUserAgent, 
     if (error?.laneConfig === true) {
       throw new UpstreamError(String(error?.message ?? error), CODE.transport, { laneConfig: true, laneState: 'transport-unavailable' })
     }
-    throw new UpstreamError(`our-free-model: upstream request failed: ${error?.message ?? error}${transportCause(error)}`, CODE.transport)
+    throw new UpstreamError(`wb-deepseek: upstream request failed: ${error?.message ?? error}${transportCause(error)}`, CODE.transport)
   }
 
   const setRetry = retryAfter(response.headers.get('retry-after'))
@@ -508,7 +508,7 @@ export async function postStreamed({ path, body, session, attributionUserAgent, 
     try { payload = JSON.parse(text) } catch { payload = { error: { message: text.slice(0, 300) || `HTTP ${response.status}` } } }
     throw classifyFailure(response.status, payload, setRetry)
   }
-  if (response.body === null) throw new UpstreamError('our-free-model: upstream returned no body', CODE.empty)
+  if (response.body === null) throw new UpstreamError('wb-deepseek: upstream returned no body', CODE.empty)
 
   // `Content-Type` is a hint, not a verdict: take the first bytes and let the body
   // say what it is. Whatever was spent reading them is replayed in front of the
@@ -521,7 +521,7 @@ export async function postStreamed({ path, body, session, attributionUserAgent, 
 
   const text = await readRemainder(head, signal, timeoutMs)
   const shape = sniffBody(text)
-  if (shape === 'empty') throw new UpstreamError('our-free-model: upstream returned no body', CODE.empty)
+  if (shape === 'empty') throw new UpstreamError('wb-deepseek: upstream returned no body', CODE.empty)
   if (shape !== 'json') {
     // Same front-proxy trap as the co-paid lane's poster (issue #63): a 200
     // body of markup is a WAF/CDN page, and replaying the identical request
@@ -529,11 +529,11 @@ export async function postStreamed({ path, body, session, attributionUserAgent, 
     if (/^\s*<(!doctype|html[\s>])/i.test(text)) {
       throw new UpstreamError(`the gateway's front proxy answered HTTP ${response.status} with an HTML error page — usually a WAF or body-size limit in front of the gateway`, CODE.client, { status: response.status })
     }
-    throw new UpstreamError(`our-free-model: unexpected non-SSE response: ${text.slice(0, 200)}`, CODE.server, { status: response.status })
+    throw new UpstreamError(`wb-deepseek: unexpected non-SSE response: ${text.slice(0, 200)}`, CODE.server, { status: response.status })
   }
   let payload
   try { payload = JSON.parse(text) } catch {
-    throw new UpstreamError(`our-free-model: unexpected non-SSE response: ${text.slice(0, 200)}`, CODE.server, { status: response.status })
+    throw new UpstreamError(`wb-deepseek: unexpected non-SSE response: ${text.slice(0, 200)}`, CODE.server, { status: response.status })
   }
   if (payload.error) throw classifyFailure(response.status, payload, setRetry)
   onData(JSON.stringify(payload))
@@ -590,7 +590,7 @@ export async function readSse(source, onData, signal, timeoutMs = 300000) {
       signal?.addEventListener('abort', onAbort, { once: true })
       timer = setTimeout(() => {
         stop()
-        reject(new UpstreamError('our-free-model: upstream stream idle past its deadline', CODE.timeout))
+        reject(new UpstreamError('wb-deepseek: upstream stream idle past its deadline', CODE.timeout))
       }, Math.max(0, deadline - Date.now()))
     })
     const pending = Promise.resolve().then(() => reader !== null ? reader.read() : iterator.next())
@@ -654,7 +654,7 @@ export async function readSse(source, onData, signal, timeoutMs = 300000) {
     while (true) {
       const { value, done } = await next()
       if (done) break
-      if (Date.now() > deadline) throw new UpstreamError('our-free-model: upstream stream idle past its deadline', CODE.timeout)
+      if (Date.now() > deadline) throw new UpstreamError('wb-deepseek: upstream stream idle past its deadline', CODE.timeout)
       if (value !== undefined) buffer += decoder.decode(value, { stream: true })
       let newline = buffer.indexOf('\n')
       while (newline !== -1) {
@@ -713,8 +713,8 @@ export async function getJson(path, { session, attributionUserAgent, signal, tim
   } catch (error) {
     if (error instanceof UpstreamError) throw error
     if (callerAborted || signal?.aborted === true) throw new UpstreamError('request aborted', CODE.aborted)
-    if (error?.name === 'AbortError') throw new UpstreamError('our-free-model: upstream GET timed out', CODE.timeout)
-    throw new UpstreamError(`our-free-model: upstream GET failed: ${error?.message ?? error}${transportCause(error)}`, CODE.transport)
+    if (error?.name === 'AbortError') throw new UpstreamError('wb-deepseek: upstream GET timed out', CODE.timeout)
+    throw new UpstreamError(`wb-deepseek: upstream GET failed: ${error?.message ?? error}${transportCause(error)}`, CODE.transport)
   } finally {
     clearTimeout(timer)
     signal?.removeEventListener?.('abort', onCallerAbort)

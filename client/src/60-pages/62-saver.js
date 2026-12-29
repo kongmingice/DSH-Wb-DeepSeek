@@ -1,7 +1,7 @@
     function LevelPicker(props) {
       const { t, levels, value, disabled, onChange } = props
       const labels = SAVER_LEVEL(t)
-      return h('div', { className: 'ofm_seg', role: 'group' },
+      return h('div', { className: 'wbd_seg', role: 'group' },
         levels.map(level => h('button', {
           key: level, type: 'button', disabled, 'aria-pressed': level === value ? 'true' : 'false',
           onClick: () => { if (!disabled && level !== value) onChange(level) },
@@ -18,11 +18,11 @@
         return () => clearTimeout(timer)
       }, [percent])
       return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 } },
-        h('div', { className: 'ofm_row' },
-          h('span', { className: 'ofm_note' }, t('saver.percent')),
-          h('b', { className: 'ofm_kpivalue', style: { fontSize: 20 } }, `${percent}%`)),
+        h('div', { className: 'wbd_row' },
+          h('span', { className: 'wbd_note' }, t('saver.percent')),
+          h('b', { className: 'wbd_kpivalue', style: { fontSize: 20 } }, `${percent}%`)),
         h('div', {
-          className: 'ofm_meter', role: 'progressbar',
+          className: 'wbd_meter', role: 'progressbar',
           'aria-valuenow': percent, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-label': t('saver.percent'),
         }, h('i', { style: { width: `${live}%` } })))
     }
@@ -92,9 +92,9 @@
         showToast({ title: t('saver.saved'), body: t('saver.savedBody'), holdMs: 3200 })
       })
 
-      return h('div', { className: 'ofm_page' },
+      return h('div', { className: 'wbd_page' },
         h(PageHero, { title: t('saver.title'), sub: t('saver.sub') },
-          h('div', { className: 'ofm_pills' },
+          h('div', { className: 'wbd_pills' },
             h(EffectBadge, { t, kind: 'nextRequest' }),
             h(Pill, { strong: true, tone: saver?.enabled === false ? 'warn' : 'ok' },
               saver?.enabled === false ? t('agg.disabled') : t('agg.enabled')))),
@@ -102,24 +102,24 @@
         panel.status === 'error'
           ? h(PanelError, { t, title: t('saver.loadFailed'), message: panel.error, onRetry: panel.reload })
           : null,
-        error === '' ? null : h('div', { className: 'ofm_callout ofm_error ofm_rise' }, h('div', null, error)),
+        error === '' ? null : h('div', { className: 'wbd_callout wbd_error wbd_rise' }, h('div', null, error)),
         panel.status === 'ready'
           ? h(Fragment, null,
             // The master switch governs all three savers, so it stands on its own
             // above them: inside the prompt-shaping section it read as that
             // section's switch, which is the one thing it is not.
-            h('div', { className: 'ofm_panel ofm_rise' },
-              h('div', { className: 'ofm_row' },
+            h('div', { className: 'wbd_panel wbd_rise' },
+              h('div', { className: 'wbd_row' },
                 h(Switch, {
                   checked: saver.enabled !== false, label: t('saver.master'), disabled: busy !== '',
                   onChange: () => { if (busy === '') saveSaver({ enabled: saver.enabled === false }) },
                 }),
-                h('span', { className: 'ofm_note' }, t('saver.masterHint')))),
+                h('span', { className: 'wbd_note' }, t('saver.masterHint')))),
             h(Section, { title: t('saver.dashTitle'), hint: t('saver.dashHint') },
               savings === null
-                ? h('p', { className: 'ofm_note' }, t('saver.noData'))
-                : h('div', { className: 'ofm_panel ofm_rise' },
-                  h('div', { className: 'ofm_stats' },
+                ? h('p', { className: 'wbd_note' }, t('saver.noData'))
+                : h('div', { className: 'wbd_panel wbd_rise' },
+                  h('div', { className: 'wbd_stats' },
                     stat(`${fmtInt(savings.bytesBefore)} B`, t('saver.bytesBefore')),
                     stat(`${fmtInt(savings.bytesAfter)} B`, t('saver.bytesAfter')),
                     stat(`${fmtInt(savings.saved)} B`, t('saver.bytesSaved')),
@@ -128,57 +128,57 @@
                     stat(String(savings.promptCalls), t('saver.promptCalls'))),
                   savings.bytesBefore > 0
                     ? h(SavingsMeter, { t, percent: savings.percent })
-                    : h('p', { className: 'ofm_note' }, t('saver.noData')),
+                    : h('p', { className: 'wbd_note' }, t('saver.noData')),
                   savings.summary === undefined || savings.summary === ''
                     ? null
-                    : h('p', { className: 'ofm_note' }, `${t('saver.report')} · ${savings.summary}`))),
+                    : h('p', { className: 'wbd_note' }, `${t('saver.report')} · ${savings.summary}`))),
             h(Section, { title: t('saver.promptTitle'), hint: t('saver.promptHint') },
-              h('div', { className: 'ofm_panel ofm_rise' },
-                h('div', { className: 'ofm_duo' },
-                  h('div', { className: 'ofm_field' },
+              h('div', { className: 'wbd_panel wbd_rise' },
+                h('div', { className: 'wbd_duo' },
+                  h('div', { className: 'wbd_field' },
                     h('span', null, t('saver.caveman')),
                     h(LevelPicker, {
                       t, levels: saver.cavemanLevels ?? [], value: saver.prompts?.caveman, disabled: busy !== '',
                       onChange: level => saveSaver({ prompts: { caveman: level } }),
                     }),
                     h('span', null, t('saver.cavemanWhat'))),
-                  h('div', { className: 'ofm_field' },
+                  h('div', { className: 'wbd_field' },
                     h('span', null, t('saver.ponytail')),
                     h(LevelPicker, {
                       t, levels: saver.ponytailLevels ?? [], value: saver.prompts?.ponytail, disabled: busy !== '',
                       onChange: level => saveSaver({ prompts: { ponytail: level } }),
                     }),
                     h('span', null, t('saver.ponytailWhat')))),
-                h('p', { className: 'ofm_note' }, t('saver.voiceWarn')))),
+                h('p', { className: 'wbd_note' }, t('saver.voiceWarn')))),
             h(Section, { title: t('saver.rtk'), hint: t('saver.rtkWhat') },
-              h('div', { className: 'ofm_panel ofm_rise' },
-                h('div', { className: 'ofm_row' },
+              h('div', { className: 'wbd_panel wbd_rise' },
+                h('div', { className: 'wbd_row' },
                   h(Switch, {
                     checked: saver.rtk === true, label: t('saver.rtk'), disabled: busy !== '',
                     onChange: () => { if (busy === '') saveSaver({ rtk: saver.rtk !== true }) },
                   })),
-                h('p', { className: 'ofm_note' }, t('saver.rtkSafety')))),
+                h('p', { className: 'wbd_note' }, t('saver.rtkSafety')))),
             h(Section, { title: t('saver.headroomTitle'), hint: t('saver.headroomWhat') },
-              h('div', { className: 'ofm_panel ofm_rise' },
-                h('div', { className: 'ofm_row' },
+              h('div', { className: 'wbd_panel wbd_rise' },
+                h('div', { className: 'wbd_row' },
                   h(Switch, {
                     checked: saver.headroom?.enabled === true, label: t('saver.headroom'), disabled: busy !== '',
                     onChange: () => { if (busy === '') saveSaver({ headroom: { enabled: saver.headroom?.enabled !== true } }) },
                   }),
-                  h('span', { className: 'ofm_pill' },
-                    h('span', { className: 'ofm_dot ' + (probe === null ? '' : probe.ok === true ? 'ok' : 'err') }),
+                  h('span', { className: 'wbd_pill' },
+                    h('span', { className: 'wbd_dot ' + (probe === null ? '' : probe.ok === true ? 'ok' : 'err') }),
                     probing === true ? t('saver.headroomTesting')
                       : probe === null ? t('saver.headroomUntested')
                         : probe.ok === true ? t('saver.headroomOk') : t('saver.headroomFailed')),
                   h(Button, { kind: 'ghost', disabled: busy !== '' || probing === true, onClick: testHeadroom }, t('saver.headroomTest'))),
                 probe !== null && typeof probe.message === 'string' && probe.message !== ''
-                  ? h('p', { className: 'ofm_note' }, probe.message)
+                  ? h('p', { className: 'wbd_note' }, probe.message)
                   : null,
-                h('div', { className: 'ofm_duo' },
-                  h('div', { className: 'ofm_field' },
+                h('div', { className: 'wbd_duo' },
+                  h('div', { className: 'wbd_field' },
                     h('span', null, t('saver.headroomUrl')),
                     h('input', {
-                      className: 'ofm_input', placeholder: t('saver.headroomUrlPlaceholder'), value: headroomDraft.url,
+                      className: 'wbd_input', placeholder: t('saver.headroomUrlPlaceholder'), value: headroomDraft.url,
                       onChange: event => setHeadroomDraft(current => ({ ...current, url: event.target.value })),
                       onBlur: () => {
                         if (busy === '' && headroomDraft.url !== (saver.headroom?.url ?? '')) {
@@ -186,10 +186,10 @@
                         }
                       },
                     })),
-                  h('div', { className: 'ofm_field' },
+                  h('div', { className: 'wbd_field' },
                     h('span', null, t('saver.headroomTimeout')),
                     h('input', {
-                      className: 'ofm_input', inputMode: 'numeric', value: String(headroomDraft.timeoutMs),
+                      className: 'wbd_input', inputMode: 'numeric', value: String(headroomDraft.timeoutMs),
                       onChange: event => setHeadroomDraft(current => ({ ...current, timeoutMs: Number(event.target.value.replace(/\D/g, '')) || 0 })),
                       onBlur: () => {
                         if (busy === '' && headroomDraft.timeoutMs !== (saver.headroom?.timeoutMs ?? 3000)) {
@@ -197,45 +197,45 @@
                         }
                       },
                     }))),
-                h('div', { className: 'ofm_field' },
+                h('div', { className: 'wbd_field' },
                   h(Switch, {
                     checked: saver.headroom?.compressUserMessages === true, label: t('saver.headroomUsers'), disabled: busy !== '',
                     onChange: () => { if (busy === '') saveSaver({ headroom: { compressUserMessages: saver.headroom?.compressUserMessages !== true } }) },
                   }),
                   h('span', null, t('saver.headroomUsersHint'))))),
             h(Section, { title: t('saver.localTitle'), hint: t('saver.localHint') },
-              h('div', { className: 'ofm_panel ofm_rise' },
-                h('div', { className: 'ofm_row' },
+              h('div', { className: 'wbd_panel wbd_rise' },
+                h('div', { className: 'wbd_row' },
                   h(Switch, {
                     checked: local.enabled !== false, label: t('saver.local.enabled'), disabled: busy !== '',
                     onChange: () => { if (busy === '') saveLocal({ enabled: local.enabled === false }) },
                   })),
-                h('div', { className: 'ofm_duo' },
-                  h('div', { className: 'ofm_field' },
+                h('div', { className: 'wbd_duo' },
+                  h('div', { className: 'wbd_field' },
                     h(Switch, {
                       checked: local.quota !== false, label: t('saver.local.quota'), disabled: busy !== '',
                       onChange: () => { if (busy === '') saveLocal({ quota: local.quota === false }) },
                     }),
                     h('span', null, t('saver.local.quotaHint'))),
-                  h('div', { className: 'ofm_field' },
+                  h('div', { className: 'wbd_field' },
                     h(Switch, {
                       checked: local.prefix !== false, label: t('saver.local.prefix'), disabled: busy !== '',
                       onChange: () => { if (busy === '') saveLocal({ prefix: local.prefix === false }) },
                     }),
                     h('span', null, t('saver.local.prefixHint'))),
-                  h('div', { className: 'ofm_field' },
+                  h('div', { className: 'wbd_field' },
                     h(Switch, {
                       checked: local.title !== false, label: t('saver.local.title'), disabled: busy !== '',
                       onChange: () => { if (busy === '') saveLocal({ title: local.title === false }) },
                     }),
                     h('span', null, t('saver.local.titleHint'))),
-                  h('div', { className: 'ofm_field' },
+                  h('div', { className: 'wbd_field' },
                     h(Switch, {
                       checked: local.suggestion !== false, label: t('saver.local.suggestion'), disabled: busy !== '',
                       onChange: () => { if (busy === '') saveLocal({ suggestion: local.suggestion === false }) },
                     }),
                     h('span', null, t('saver.local.suggestionHint'))),
-                  h('div', { className: 'ofm_field' },
+                  h('div', { className: 'wbd_field' },
                     h(Switch, {
                       checked: local.filepath !== false, label: t('saver.local.filepath'), disabled: busy !== '',
                       onChange: () => { if (busy === '') saveLocal({ filepath: local.filepath === false }) },

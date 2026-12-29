@@ -15,9 +15,9 @@ import {
 } from './magpie-policy.js'
 
 const vendor = fileURLToPath(new URL('../vendor/magpie/', import.meta.url))
-export const MAGPIE_UI_PREFIX = '/api/our-free-model/engine/ui/'
+export const MAGPIE_UI_PREFIX = '/api/wb-deepseek/engine/ui/'
 const PREFIX_HINT = '__ofm_ui_prefix'
-const INTERNAL_KEY_ID = 'our-free-model-engine'
+const INTERNAL_KEY_ID = 'wb-deepseek-engine'
 const INTERNAL_KEY_REASON = 'This gateway key is managed by the application and cannot be changed here.'
 const MAX_ACTIVE = 128
 const MAX_HTML = 4 * 1024 * 1024
@@ -718,7 +718,7 @@ export function createMagpieEngine({ dataDir, logger, binary } = {}) {
       // — say so up front, with the escape hatch, instead of leaving a bare
       // mkdir error nobody can act on.
       if (agentHome.length > 200 || /[^\x20-\x7E]/.test(agentHome)) {
-        logger?.warn?.(`our-free-model: 引擎数据目录较长或含非 ASCII 字符（${agentHome.length} 字符）——Claude 等客户端可能无法新建会话文件夹；如遇到，请把 DSH_HOME 指向一个短的纯英文路径后重启。(engine data home is long or contains non-ASCII characters; if agents cannot create session folders, point DSH_HOME at a short ASCII path and restart)`)
+        logger?.warn?.(`wb-deepseek: 引擎数据目录较长或含非 ASCII 字符（${agentHome.length} 字符）——Claude 等客户端可能无法新建会话文件夹；如遇到，请把 DSH_HOME 指向一个短的纯英文路径后重启。(engine data home is long or contains non-ASCII characters; if agents cannot create session folders, point DSH_HOME at a short ASCII path and restart)`)
       }
       Object.assign(env, {
         HOME: agentHome, USERPROFILE: agentHome,

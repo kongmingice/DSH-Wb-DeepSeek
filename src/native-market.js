@@ -5,7 +5,7 @@
 // the local records still determine where to send operations if the market
 // index is offline or changes.
 //
-// Both the plugin host (`index.js`, `/api/our-free-model`) and the
+// Both the plugin host (`index.js`, `/api/wb-deepseek`) and the
 // standalone console (`packages/standalone/management.mjs`, `/api/management`)
 // serve this market, so the decision lives here rather than in either router.
 

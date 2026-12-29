@@ -8,8 +8,8 @@
  *
  * Two routes are published from one adapter instance, because the harness groups
  * the model picker strictly by provider route and offers no other grouping
- * field: `our-free-model` carries what this egress can use right now, and
- * `our-free-model-region` carries what the gateway refuses on this egress. A
+ * field: `wb-deepseek` carries what this egress can use right now, and
+ * `wb-deepseek-region` carries what the gateway refuses on this egress. A
  * group with no models is dropped from the picker by the client, so a user whose
  * VPN unlocks the region-gated models sees one group, and a user without sees
  * the second group labelled as such.
@@ -180,15 +180,15 @@ export function assertC10Vision(entry, snapshot, messages, { resolveHostImages =
   return true
 }
 
-export const ROUTE_MAIN = 'our-free-model'
-export const ROUTE_REGION = 'our-free-model-region'
+export const ROUTE_MAIN = 'wb-deepseek'
+export const ROUTE_REGION = 'wb-deepseek-region'
 
 // Only the currently maintained account providers may cross this bridge. In
 // particular, a third-party registration must not revive removed channels.
 export const ACCOUNT_CHANNEL_PROVIDERS = Object.freeze([
-  'buddy', 'workbuddy', 'lobsterai', 'qoder', 'qodercn', 'trae', 'cline', 'loomy', 'raccoon', 'minimax', 'minimaxintl', 'zcode', 'gemini',
+  'wb-buddy', 'wb-workbuddy', 'lobsterai', 'qoder', 'qodercn', 'trae', 'cline', 'loomy', 'raccoon', 'minimax', 'minimaxintl', 'zcode', 'gemini',
 ])
-const RENEWABLE_ACCOUNT_PROVIDERS = new Set(['buddy', 'workbuddy', 'lobsterai', 'qoder', 'qodercn', 'trae', 'minimax', 'minimaxintl', 'gemini'])
+const RENEWABLE_ACCOUNT_PROVIDERS = new Set(['wb-buddy', 'wb-workbuddy', 'lobsterai', 'qoder', 'qodercn', 'trae', 'minimax', 'minimaxintl', 'gemini'])
 
 export function accountChannelAuthState(accounts = []) {
   const publicAccounts = accounts.filter(account => typeof account?.id === 'string' && typeof account.provider === 'string').map(account => ({
@@ -327,8 +327,8 @@ export function createAccountChannelBridge(llm, onCatalogChanged = () => {}, acc
 
 /** Group headings — the only strings the picker shows as a section title. */
 export const ROUTE_LABELS = {
-  [ROUTE_MAIN]: 'Our Free Model',
-  [ROUTE_REGION]: 'Our Free Model · region-limited',
+  [ROUTE_MAIN]: 'Wb-DeepSeek',
+  [ROUTE_REGION]: 'Wb-DeepSeek · region-limited',
 }
 
 const STYLE_FOR_WIRE = { chat: 'chat', responses: 'flat', messages: 'claude' }
@@ -638,7 +638,7 @@ export class FreeModelAdapter {
       if (Number.isFinite(delay) && delay > 0) earliestRetryAt = Math.min(earliestRetryAt, Date.now() + delay)
       const reason = result.verdict == null ? (failure?.code === CODE.quota ? 'rate_limit' : 'failed') : describeVerdict(result.verdict)
       tried.push(`${candidate.id} (${reason})`)
-      this.deps.warn?.(`our-free-model: chain "${entry.name}" advanced past ${candidate.id} — ${reason}`)
+      this.deps.warn?.(`wb-deepseek: chain "${entry.name}" advanced past ${candidate.id} — ${reason}`)
     }
     rejectedTurn(candidates.length)
     yield { type: 'finish', reason: { kind: 'error', failure: {
@@ -777,7 +777,7 @@ export class FreeModelAdapter {
     // instead of letting concurrent id-less conversations silently share state.
     if (globalSessionWarned === false && !(typeof options.sessionId === 'string' && options.sessionId.trim() !== '')) {
       globalSessionWarned = true
-      this.deps.warn?.('our-free-model: a turn arrived without a conversation id; it shares the reserved "global" upstream session with every other id-less turn')
+      this.deps.warn?.('wb-deepseek: a turn arrived without a conversation id; it shares the reserved "global" upstream session with every other id-less turn')
     }
     const recoveryId = mintRequestId()
     let attemptMessages = messages
@@ -1081,10 +1081,10 @@ export class FreeModelAdapter {
             const code = maxTokensCut ? 'OUTPUT_LIMIT' : silentStop ? CODE.empty : 'STREAM_CUT'
             record(false, outcome, { truncated: true, recoveryScheduled: true, failure: { code } })
             this.deps.warn?.(maxTokensCut
-              ? 'our-free-model: the answer hit the output token ceiling; continuing once from where it stopped'
+              ? 'wb-deepseek: the answer hit the output token ceiling; continuing once from where it stopped'
               : silentStop
-                ? 'our-free-model: a stopped turn held only its reasoning; continuing once from its checkpoint'
-                : 'our-free-model: interrupted reasoning; continuing once from its checkpoint')
+                ? 'wb-deepseek: a stopped turn held only its reasoning; continuing once from its checkpoint'
+                : 'wb-deepseek: interrupted reasoning; continuing once from its checkpoint')
             attemptMessages = nextMessages
             attemptBudget = continuationBudget
             continuationScheduled = true
@@ -1128,7 +1128,7 @@ export class FreeModelAdapter {
           type: 'finish', reason, ...toolReplayMetadata(replayState, reason, outcome),
           ...(reason.kind === 'stop' && !normalEnding ? { upstreamFinish: outcome.finish } : {}),
         }
-        if (warnings.length > 0) this.deps.warn?.(`our-free-model: dropped unsupported content for ${entry.id}: ${warnings.join(', ')}`)
+        if (warnings.length > 0) this.deps.warn?.(`wb-deepseek: dropped unsupported content for ${entry.id}: ${warnings.join(', ')}`)
         return { advance: false, verdict: null, ok: true, recovered: recovering && reason.kind === 'stop' }
       } catch (error) {
         if (error?.code === CODE.region) this.deps.onRegionBlocked?.(entry.id)
@@ -1344,7 +1344,7 @@ export class FreeModelAdapter {
               indexBase = maxIndex + 1
               attemptMessages = nextMessages
               attemptBudget = continuationBudget
-              this.deps.warn?.('our-free-model: an account turn held only its reasoning; continuing once from its checkpoint')
+              this.deps.warn?.('wb-deepseek: an account turn held only its reasoning; continuing once from its checkpoint')
               for (const chunk of blocks.close()) yield chunk
               continue
             }

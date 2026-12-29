@@ -339,7 +339,7 @@ export async function createProductionNativeCandidate({ extensionsRoot, bundleRo
     for (const item of selected) await bindPackage(item)
     if (snapshotPackages.length === 0 && !builtinSource) throw new Error('NATIVE_PRODUCTION_PACKAGES_EMPTY')
   } catch (error) { for (const close of cleanups.reverse()) await close().catch(() => {}); throw error }
-  logger.info?.(`our-free-model: prepared ${(builtinSource?.packages ?? snapshotPackages).length} native production package(s)`)
+  logger.info?.(`wb-deepseek: prepared ${(builtinSource?.packages ?? snapshotPackages).length} native production package(s)`)
   const installation = builtinSource && registerBuiltinUpgrade({
     catalog: builtinSource.catalog,
     initialRequests: builtinSource.initialRequests,

@@ -31972,7 +31972,7 @@ function suppressAutoSettingsPage(ctx) {
 }
 
 // vendor/channel-pack/src/channel-pack-store.ts
-var CHANNEL_PACK_NS = "channel-pack";
+var CHANNEL_PACK_NS = "wb-deepseek-channel-pack";
 var channelPackSchema = Schema.object({
   accounts: Schema.array(Schema.any()).default([]),
   disabledModels: Schema.dict(Schema.any()).default({}),
@@ -32082,8 +32082,8 @@ var MemoryStore = class {
   }
 };
 var REF_PREFIX_TO_PROVIDER = [
-  ["BUDDY", "buddy"],
-  ["WORKBUDDY", "workbuddy"],
+  ["BUDDY", "wb-buddy"],
+  ["WORKBUDDY", "wb-workbuddy"],
   ["LOBSTERAI", "lobsterai"],
   ["QODER", "qoder"],
   ["QODERCN", "qodercn"],
@@ -32235,13 +32235,13 @@ var FileStore = class {
   }
 };
 function resolveChannelPackHome(ctx) {
-  const override = process.env.DSH_CHANNEL_PACK_STATE_DIR;
+  const override = process.env.WB_DEEPSEEK_CHANNEL_PACK_HOME;
   if (override !== void 0 && override.trim().length > 0) return override.trim();
   const profileHome = readService(ctx, "profileContext")?.home;
-  if (typeof profileHome === "string" && profileHome.length > 0) return profileHome;
+  if (typeof profileHome === "string" && profileHome.length > 0) return join(profileHome, "wb-deepseek");
   const envHome = process.env.DSH_HOME;
-  if (envHome !== void 0 && envHome.trim().length > 0) return envHome.trim();
-  return join(homedir(), ".dsh");
+  const baseHome = envHome !== void 0 && envHome.trim().length > 0 ? envHome.trim() : join(homedir(), ".dsh");
+  return join(baseHome, "wb-deepseek");
 }
 function createChannelPackStore(ctx) {
   const settings = settingsOf(ctx);
@@ -34541,7 +34541,7 @@ var CODEBUDDY_FALLBACK_MODELS = [
   }
 ];
 var CODEBUDDY = {
-  id: "buddy",
+  id: "wb-buddy",
   platform: "ide",
   endpoint: "https://copilot.tencent.com",
   apiDomain: "copilot.tencent.com",
@@ -34553,7 +34553,7 @@ var CODEBUDDY = {
   attributionName: "CodeBuddy",
   clientVersion: "1.106.1",
   cliVersion: "2.137.1",
-  defaultCredentialRef: "BUDDY_ACCESS_TOKEN",
+  defaultCredentialRef: "WB_DEEPSEEK_BUDDY_ACCESS_TOKEN",
   appendSessionParams: false,
   fallbackModels: CODEBUDDY_FALLBACK_MODELS
 };
@@ -34696,7 +34696,7 @@ var WORKBUDDY_FALLBACK_MODELS = [
   { id: "kimi-k2.6", name: "Kimi-K2.6", contextWindow: 256e3, supportsImages: true, reasoningEfforts: ["medium"], maxOutputTokens: 32e3 }
 ];
 var WORKBUDDY = {
-  id: "workbuddy",
+  id: "wb-workbuddy",
   platform: "workbuddy-ai",
   endpoint: "https://www.workbuddy.ai",
   apiDomain: "www.workbuddy.ai",
@@ -34718,7 +34718,7 @@ var WORKBUDDY = {
   attributionName: "WorkBuddy",
   clientVersion: "5.5.2",
   cliVersion: "5.5.2",
-  defaultCredentialRef: "WORKBUDDY_ACCESS_TOKEN",
+  defaultCredentialRef: "WB_DEEPSEEK_WORKBUDDY_ACCESS_TOKEN",
   appendSessionParams: true,
   pluginVersion: "5.5.2",
   fallbackModels: WORKBUDDY_FALLBACK_MODELS
@@ -36425,7 +36425,9 @@ function createRegistrationTarget(providers, adapter, warn, wrapRegistered) {
   }
   return wrapRegistered ? wrapRegistered(target, channelOfOptions) : target;
 }
+var WB_DEEPSEEK_OWNED_PROVIDERS = /* @__PURE__ */ new Set(["wb-buddy", "wb-workbuddy"]);
 function registerAdapterIdempotent(llm, providers, adapter, warn, wrapRegistered) {
+  if (!providers.every((provider) => WB_DEEPSEEK_OWNED_PROVIDERS.has(provider))) return void 0;
   const target = createRegistrationTarget(providers, adapter, warn, wrapRegistered);
   try {
     return llm.registerAdapter(providers, target);
@@ -37146,7 +37148,7 @@ var BuddyAdapter = class _BuddyAdapter extends LlmAdapter {
     if (options.system !== void 0 && options.system.length > 0) {
       messages.unshift({ role: "system", content: options.system });
     }
-    if (this.product.id === "workbuddy") ensureBuddySystemHead({ messages });
+    if (this.product.id === "wb-workbuddy") ensureBuddySystemHead({ messages });
     const tools = options.tools?.map((tool) => ({
       type: "function",
       function: {
@@ -37234,7 +37236,7 @@ var BuddyAdapter = class _BuddyAdapter extends LlmAdapter {
       }
       if (refreshedCredential !== void 0 && refreshedCredential.access_token.length > 0) {
         credential = refreshedCredential;
-        response = await this.send(credential, body, options);
+        response = await this.send(credential, preferredBody, options);
         if (response.ok) {
           yield* this.consumeSse(response, options, currentAccountId);
           return;
@@ -37256,7 +37258,7 @@ var BuddyAdapter = class _BuddyAdapter extends LlmAdapter {
           rotated = true;
           credential = next.credential;
           currentAccountId = next.entry.id;
-          response = await this.send(credential, body, options);
+          response = await this.send(credential, preferredBody, options);
           if (response.ok) {
             yield* this.consumeSse(response, options, currentAccountId);
             return;
@@ -37313,7 +37315,7 @@ var BuddyAdapter = class _BuddyAdapter extends LlmAdapter {
             `[${this.product.id}] \u6A21\u578B ${options.model} \u8BF7\u6C42\u91CF\u9971\u548C\uFF08\u4E0A\u6E38 14003 model busy\uFF09\uFF0C${waitMs}ms \u540E**\u5728\u672C\u8D26\u53F7**\u91CD\u8BD5\uFF08\u7B2C ${attempt + 1}/${BUDDY_SATURATION_MAX_RETRIES} \u6B21\uFF09\u2014\u2014 \u4E0D\u6362\u53F7\u3001\u4E0D\u5199\u9650\u6D41\u6807\u8BB0\uFF1A\u9971\u548C\u662F\u6A21\u578B\u7EA7\uFF0C\u6C60\u91CC\u5176\u5B83\u8D26\u53F7\u4F1A\u649E\u540C\u4E00\u5835\u5899`
           );
           await sleepMs(waitMs);
-          response = await this.send(credential, body, options);
+          response = await this.send(credential, preferredBody, options);
           if (response.ok) {
             yield* this.consumeSse(response, options, currentAccountId);
             return;
@@ -37355,7 +37357,7 @@ var BuddyAdapter = class _BuddyAdapter extends LlmAdapter {
           tried.add(next.entry.id);
           credential = next.credential;
           currentAccountId = next.entry.id;
-          response = await this.send(credential, body, options);
+          response = await this.send(credential, preferredBody, options);
           if (response.ok) {
             yield* this.consumeSse(response, options, currentAccountId);
             return;
@@ -37409,7 +37411,7 @@ var BuddyAdapter = class _BuddyAdapter extends LlmAdapter {
     headers.set("X-IDE-Version", this.product.clientVersion);
     headers.set(HTTP_HEADER_PRODUCT, this.product.attributionName);
     headers.set("User-Agent", resolveUserAgent(this.product, options.model));
-    if (this.product.id === "workbuddy") {
+    if (this.product.id === "wb-workbuddy") {
       headers.set("X-Conversation-ID", this.sessionId);
       headers.set("X-Conversation-Message-ID", crypto.randomUUID());
       headers.set("X-Conversation-Request-ID", crypto.randomUUID());
@@ -50318,7 +50320,7 @@ var BUDDY_EXPIRY_ACCESSORS = {
   refreshableOf: isRefreshable,
   identityOf: (credential) => credential.access_token ?? ""
 };
-var BUDDY_CREDENTIAL_REF = "BUDDY_ACCESS_TOKEN";
+var BUDDY_CREDENTIAL_REF = "WB_DEEPSEEK_BUDDY_ACCESS_TOKEN";
 function parseCredential3(value) {
   try {
     const parsed = JSON.parse(value);
@@ -50339,7 +50341,7 @@ var BuddyAuth = class extends Service3 {
   product;
   /**
    * 本实例默认读写的凭据 ref 名称。
-   * CodeBuddy 为 `BUDDY_ACCESS_TOKEN`，WorkBuddy 为 `WORKBUDDY_ACCESS_TOKEN`；
+   * CodeBuddy 为 `WB_DEEPSEEK_BUDDY_ACCESS_TOKEN`，WorkBuddy 为 `WB_DEEPSEEK_WORKBUDDY_ACCESS_TOKEN`；
    * 两个产品各自读写自己的 ref，凭据互不可见。
    */
   credentialRefName;
@@ -50488,7 +50490,7 @@ var BuddyAuth = class extends Service3 {
    * 按凭据 ref 续期**指定账号**的凭据。
    *
    * 与 {@link refresh} 的区别（这是修复既有缺陷的关键）：
-   * - `refresh()` 读写的是本实例的**默认单凭据 ref**（如 `BUDDY_ACCESS_TOKEN`），
+   * - `refresh()` 读写的是本实例的**默认单凭据 ref**（如 `WB_DEEPSEEK_BUDDY_ACCESS_TOKEN`），
    *   而 Channel Pack 的账号卡片对应的是 `BUDDY_ACCOUNT_XXX` ——
    *   用 `refresh()` 去刷账号池里的账号，实际刷的是另一个凭据；
    * - 本方法也**不触碰** `refreshTokenInvalid` / `lastRefreshError` / 调度器：
@@ -56538,7 +56540,7 @@ var CarrierPageServer = class {
   /**
    * 唯一的 handler：只服务 `GET /carrier`，其余一律拒。
    *
-   * ⚠ 判**路径**而不是「路径含 carrier」：`/api/channel-pack/captcha-carrier`（插件自己那条
+   * ⚠ 判**路径**而不是「路径含 carrier」：`/api/wb-deepseek-channel-pack/captcha-carrier`（插件自己那条
    * 旧路由）在这个服务上必须 404，否则两处语义会悄悄合并成一条。
    */
   handle(request2, response) {
@@ -57820,7 +57822,7 @@ var ZcodeAuth = class extends Service8 {
    * 桌面版主进程对 guest 的请求有两道硬闸（asar `lib/main.js`，DSH Desktop 0.2.0-rc.2）：
    * `allowedNavigation()` 与 `configureSession().onBeforeRequest` 都以
    * `isApplicationHost(url)` 拒绝「**端口相同** 且 主机相同/回环」的地址 ——
-   * 而插件的 `/api/channel-pack/captcha-carrier` 正好就是那个端口 ⇒ guest 连文档都建不起来。
+   * 而插件的 `/api/wb-deepseek-channel-pack/captcha-carrier` 正好就是那个端口 ⇒ guest 连文档都建不起来。
    * 换端口即绕开（那也是 `isApplicationHost` 判定的盲区），代价是要自己监听一个回环端口。
    *
    * ## 为什么**懒起**而不是构造期就起
@@ -60645,20 +60647,20 @@ import { credentialRef as credentialRef12 } from "@deepseek-ai/dsh-credentials";
 
 // vendor/channel-pack/src/openai-gateway/config.ts
 var DEFAULT_GATEWAY_HOST = "127.0.0.1";
-var DEFAULT_GATEWAY_PORT = 8326;
+var DEFAULT_GATEWAY_PORT = 8327;
 function isGatewayEnabled(env = process.env) {
-  const raw = env.DSH_OPENAI_GATEWAY_ENABLED?.trim().toLowerCase();
+  const raw = env.WB_DEEPSEEK_GATEWAY_ENABLED?.trim().toLowerCase();
   if (raw === void 0 || raw === "") return true;
   return raw !== "0" && raw !== "false" && raw !== "off" && raw !== "no";
 }
 function resolveGatewayConfig(env = process.env) {
-  const rawPort = env.DSH_OPENAI_GATEWAY_PORT;
+  const rawPort = env.WB_DEEPSEEK_GATEWAY_PORT;
   if (rawPort === void 0 || rawPort.trim() === "") {
     return { host: DEFAULT_GATEWAY_HOST, port: DEFAULT_GATEWAY_PORT };
   }
   const port = Number.parseInt(rawPort, 10);
   if (!Number.isInteger(port) || port < 1 || port > 65535 || String(port) !== rawPort.trim()) {
-    throw new Error("DSH_OPENAI_GATEWAY_PORT \u5FC5\u987B\u662F 1 \u5230 65535 \u4E4B\u95F4\u7684\u6574\u6570");
+    throw new Error("WB_DEEPSEEK_GATEWAY_PORT \u5FC5\u987B\u662F 1 \u5230 65535 \u4E4B\u95F4\u7684\u6574\u6570");
   }
   return { host: DEFAULT_GATEWAY_HOST, port };
 }
@@ -66064,8 +66066,8 @@ var planPackageSelector = Object.freeze({
   matches: (name2) => PLAN_PACKAGE_PATTERN.test(name2)
 });
 var BADGE_PLAN_SELECTORS = Object.freeze({
-  buddy: planPackageSelector,
-  workbuddy: planPackageSelector,
+  "wb-buddy": planPackageSelector,
+  "wb-workbuddy": planPackageSelector,
   qoder: qoderPlanSelector,
   qodercn: qoderPlanSelector,
   zcode: Object.freeze({ kind: "balance" })
@@ -66576,9 +66578,9 @@ function defaultScheduleTick(fn, ms) {
 }
 
 // vendor/channel-pack/src/channel-pack-rpc.ts
-var CHANNEL_PACK_API_PATH = "/api/channel-pack";
-var CAPTCHA_CARRIER_PATH = "/api/channel-pack/captcha-carrier";
-var CHANNEL_PACK_ENDPOINT = "channel-pack";
+var CHANNEL_PACK_API_PATH = "/api/wb-deepseek-channel-pack";
+var CAPTCHA_CARRIER_PATH = "/api/wb-deepseek-channel-pack/captcha-carrier";
+var CHANNEL_PACK_ENDPOINT = "wb-deepseek-channel-pack";
 function shortId() {
   const buf = new Uint8Array(4);
   crypto.getRandomValues(buf);
@@ -69459,7 +69461,7 @@ function registerChannelPackEndpoints(ctx, pool, lobsterai, qoder, qoderCn, trae
         await applyGatewayDesiredState();
         const blockedByEnv = !isGatewayEnabled(process.env);
         ctx.logger.info(
-          `[channel-pack] ${req.enabled ? "\u6253\u5F00" : "\u5173\u95ED"}\u672C\u673A OpenAI \u7F51\u5173${blockedByEnv ? "\uFF08\u5DF2\u88AB DSH_OPENAI_GATEWAY_ENABLED \u963B\u6B62\uFF09" : isGatewayRunning() ? "" : "\uFF08\u672A\u5728\u76D1\u542C\uFF09"}`
+          `[channel-pack] ${req.enabled ? "\u6253\u5F00" : "\u5173\u95ED"}\u672C\u673A OpenAI \u7F51\u5173${blockedByEnv ? "\uFF08\u5DF2\u88AB WB_DEEPSEEK_GATEWAY_ENABLED \u963B\u6B62\uFF09" : isGatewayRunning() ? "" : "\uFF08\u672A\u5728\u76D1\u542C\uFF09"}`
         );
         const key = gatewayApiKey();
         const llm = llmServiceOf(ctx);
@@ -69853,7 +69855,7 @@ import { join as join10 } from "node:path";
 var KEY_FILE = "api-key";
 var KEY_PATTERN2 = /^[A-Za-z0-9_-]{43}$/;
 function loadOrCreateApiKey(home, env = process.env) {
-  const configured = env.DSH_OPENAI_GATEWAY_API_KEY?.trim();
+  const configured = env.WB_DEEPSEEK_GATEWAY_API_KEY?.trim();
   if (configured) return { value: configured, fromEnv: true, path: null };
   const directory = join10(home, "openai-gateway");
   const path2 = join10(directory, KEY_FILE);
@@ -69865,7 +69867,7 @@ function loadOrCreateApiKey(home, env = process.env) {
   if (stored) {
     if (KEY_PATTERN2.test(stored)) return { value: stored, fromEnv: false, path: path2 };
     throw new Error(
-      `\u7F51\u5173\u5BC6\u94A5\u6587\u4EF6\u5185\u5BB9\u5F02\u5E38\uFF08\u4E0D\u662F\u672C\u63D2\u4EF6\u751F\u6210\u7684\u5F62\u6001\uFF09\uFF1A${path2}\u3002\u53EF\u80FD\u662F\u88AB\u624B\u5DE5\u7F16\u8F91\u6216\u88AB\u5176\u5B83\u7A0B\u5E8F\u6539\u5199\uFF1B\u672C\u63D2\u4EF6\u4E0D\u4F1A\u9759\u9ED8\u66F4\u6362\u5B83\uFF0C\u5426\u5219\u5DF2\u914D\u7F6E\u7684\u5BA2\u6237\u7AEF\u4F1A\u5168\u90E8\u5931\u6548\u3002\u5982\u9700\u66F4\u6362\uFF1A\u5220\u9664\u8BE5\u6587\u4EF6\u540E\u91CD\u542F DSH\uFF08\u4F1A\u91CD\u65B0\u751F\u6210\uFF09\uFF0C\u6216\u6539\u7528 DSH_OPENAI_GATEWAY_API_KEY \u73AF\u5883\u53D8\u91CF\u3002`
+      `\u7F51\u5173\u5BC6\u94A5\u6587\u4EF6\u5185\u5BB9\u5F02\u5E38\uFF08\u4E0D\u662F\u672C\u63D2\u4EF6\u751F\u6210\u7684\u5F62\u6001\uFF09\uFF1A${path2}\u3002\u53EF\u80FD\u662F\u88AB\u624B\u5DE5\u7F16\u8F91\u6216\u88AB\u5176\u5B83\u7A0B\u5E8F\u6539\u5199\uFF1B\u672C\u63D2\u4EF6\u4E0D\u4F1A\u9759\u9ED8\u66F4\u6362\u5B83\uFF0C\u5426\u5219\u5DF2\u914D\u7F6E\u7684\u5BA2\u6237\u7AEF\u4F1A\u5168\u90E8\u5931\u6548\u3002\u5982\u9700\u66F4\u6362\uFF1A\u5220\u9664\u8BE5\u6587\u4EF6\u540E\u91CD\u542F DSH\uFF08\u4F1A\u91CD\u65B0\u751F\u6210\uFF09\uFF0C\u6216\u6539\u7528 WB_DEEPSEEK_GATEWAY_API_KEY \u73AF\u5883\u53D8\u91CF\u3002`
     );
   }
   const key = randomBytes10(32).toString("base64url");
@@ -71611,7 +71613,7 @@ function mountOpenAiGateway(ctx, pool) {
     return;
   }
   if (!isGatewayEnabled(process.env)) {
-    logger2.info("[openai-gateway] DSH_OPENAI_GATEWAY_ENABLED \u5DF2\u505C\u7528\u672C\u673A\u7F51\u5173");
+    logger2.info("[openai-gateway] WB_DEEPSEEK_GATEWAY_ENABLED \u5DF2\u505C\u7528\u672C\u673A\u7F51\u5173");
   }
   void applyGatewayDesiredState().catch((error) => {
     logger2.error(`[openai-gateway] \u542F\u52A8\u5F02\u5E38\uFF1A${describe2(error)}`);
@@ -74860,7 +74862,7 @@ function apply(ctx, config = {}) {
         return void 0;
       }
     },
-    refresh: createPoolRefresh(pool, "buddy", buddy),
+    refresh: createPoolRefresh(pool, "wb-buddy", buddy),
     fetchRemoteModels: () => buddy.fetchModels(pool),
     readImage: makeReadImage(ctx),
     readImageRequest: makeReadImageRequest(ctx),
@@ -74893,7 +74895,7 @@ function apply(ctx, config = {}) {
         return void 0;
       }
     },
-    refresh: createPoolRefresh(pool, "workbuddy", workbuddy),
+    refresh: createPoolRefresh(pool, "wb-workbuddy", workbuddy),
     fetchRemoteModels: () => workbuddy.fetchModels(pool),
     readImage: makeReadImage(ctx),
     readImageRequest: makeReadImageRequest(ctx),
@@ -75610,8 +75612,8 @@ function apply(ctx, config = {}) {
   });
   const REFRESH_INTERVAL_MS = 30 * 60 * 1e3;
   const refreshTargets = [
-    ["buddy", (p) => buddy.refreshAll(p)],
-    ["workbuddy", (p) => workbuddy.refreshAll(p)],
+    ["wb-buddy", (p) => buddy.refreshAll(p)],
+    ["wb-workbuddy", (p) => workbuddy.refreshAll(p)],
     ["lobsterai", (p) => lobsterai.refreshAll(p)],
     ["qoder", (p) => qoder.refreshAll(p)],
     ["qodercn", (p) => qoderCn.refreshAll(p)],
@@ -75774,8 +75776,8 @@ function apply(ctx, config = {}) {
   };
   const modelAdapters = {
     // 服务实例 `service` 不同名，故这里可以简写）。
-    buddy: pruned(CODEBUDDY.id, buddyAdapter),
-    workbuddy: pruned(WORKBUDDY.id, workbuddyAdapter),
+    "wb-buddy": pruned(CODEBUDDY.id, buddyAdapter),
+    "wb-workbuddy": pruned(WORKBUDDY.id, workbuddyAdapter),
     lobsterai: pruned(LOBSTERAI.id, lobsteraiAdapter),
     qoder: pruned(QODER.id, qoderAdapter),
     qodercn: pruned(QODER_CN.id, qoderCnAdapter),
@@ -75800,7 +75802,7 @@ function apply(ctx, config = {}) {
   });
   mountOpenAiGateway(ctx, pool);
   installLoopResume(ctx);
-  ctx.provide("accountPool", pool);
+  ctx.provide("wbDeepSeekAccountPool", pool);
 }
 export {
   Config,

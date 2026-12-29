@@ -14,8 +14,8 @@
       const selectable = data.settings?.enabled === false ? 0 : rows.filter(model => {
         const state = model.availabilitySource === 'listing' ? 'unknown' : model.availability
         return !blocked.has(state) && !model.hiddenByUser && !model.hiddenByGroup && !model.hiddenByLane && !model.hiddenByAllowlist &&
-          (model.route === 'our-free-model' ||
-            (model.route === 'our-free-model-region' && data.settings?.exposeRegionModels !== false))
+          (model.route === 'wb-deepseek' ||
+            (model.route === 'wb-deepseek-region' && data.settings?.exposeRegionModels !== false))
       }).length
       return { rows, counts, total: rows.length, selectable,
         anonymous: rows.filter(model => model.channel !== 'kilo').length,

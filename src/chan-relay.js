@@ -148,13 +148,13 @@ function openAiError(res, status, code, message, extra = {}) {
   res.end(JSON.stringify({ error: { message, type: code, code } }))
 }
 
-/** Match the vendored resolveChannelPackHome order, without moving OFM's data. */
+/** Wb-DeepSeek keeps its channel-pack state under its own directory so Our Free Model can coexist. */
 export function chanGatewayHome({ profileContext, env = process.env } = {}) {
-  const override = String(env.DSH_CHANNEL_PACK_STATE_DIR ?? '').trim()
+  const override = String(env.WB_DEEPSEEK_CHANNEL_PACK_HOME ?? '').trim()
   if (override !== '') return override
-  if (typeof profileContext?.home === 'string' && profileContext.home.length > 0) return profileContext.home
+  if (typeof profileContext?.home === 'string' && profileContext.home.length > 0) return path.join(profileContext.home, 'wb-deepseek')
   const envHome = String(env.DSH_HOME ?? '').trim()
-  return envHome || path.join(homedir(), '.dsh')
+  return path.join(envHome || path.join(homedir(), '.dsh'), 'wb-deepseek')
 }
 
 /**
@@ -163,7 +163,7 @@ export function chanGatewayHome({ profileContext, env = process.env } = {}) {
  * as a test/embedding seam; normal callers pass the current profileContext.
  */
 export function chanGatewayCredential({ home, profileContext, env = process.env }) {
-  const fromEnv = String(env.DSH_OPENAI_GATEWAY_API_KEY ?? '').trim()
+  const fromEnv = String(env.WB_DEEPSEEK_GATEWAY_API_KEY ?? '').trim()
   if (fromEnv !== '') return { key: fromEnv, fromEnv: true, path: null }
   const directory = path.join(home ?? chanGatewayHome({ profileContext, env }), 'openai-gateway')
   const file = path.join(directory, 'api-key')
@@ -176,10 +176,10 @@ export function chanGatewayCredential({ home, profileContext, env = process.env 
 
 /** The gateway's port, env-overridable the same way the gateway reads it. */
 export function chanGatewayPort(env = process.env) {
-  const raw = String(env.DSH_OPENAI_GATEWAY_PORT ?? '').trim()
-  if (raw === '') return 8326
+  const raw = String(env.WB_DEEPSEEK_GATEWAY_PORT ?? '').trim()
+  if (raw === '') return 8327
   const port = Number.parseInt(raw, 10)
-  return Number.isInteger(port) && port >= 1 && port <= 65535 ? port : 8326
+  return Number.isInteger(port) && port >= 1 && port <= 65535 ? port : 8327
 }
 
 /**
@@ -188,7 +188,7 @@ export function chanGatewayPort(env = process.env) {
  * are how switches end up that cannot be turned off.
  */
 export function chanGatewayEnabled(env = process.env) {
-  const raw = String(env.DSH_OPENAI_GATEWAY_ENABLED ?? '').trim().toLowerCase()
+  const raw = String(env.WB_DEEPSEEK_GATEWAY_ENABLED ?? '').trim().toLowerCase()
   if (raw === '') return true
   return raw !== '0' && raw !== 'false' && raw !== 'off' && raw !== 'no'
 }

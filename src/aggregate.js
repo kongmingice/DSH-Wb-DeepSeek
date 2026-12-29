@@ -184,7 +184,7 @@ const CHAT_SUFFIX = Object.freeze({
 const SNIFF_BYTES = 4096
 const LISTING_TIMEOUT_MS = 15000
 const TURN_TIMEOUT_MS = 300000
-const USER_AGENT = 'dsh-our-free-model'
+const USER_AGENT = 'dsh-wb-deepseek'
 
 /** A trimmed non-empty string, or ''. */
 function text(value) {

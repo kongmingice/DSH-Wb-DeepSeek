@@ -4,7 +4,7 @@
 
       ctx.effect(() => {
         const style = document.createElement('style')
-        style.setAttribute('data-plugin', 'dsh-our-free-model')
+        style.setAttribute('data-plugin', 'dsh-wb-deepseek')
         style.textContent = CSS
         document.head.appendChild(style)
         return () => style.remove()
@@ -108,7 +108,7 @@
                 showToast({ title: t('toast.annTitle'), body: item.title, tone: item.level === 'warn' ? 'warn' : undefined })
               }
             }
-            window.dispatchEvent(new CustomEvent('ofm:announcements', { detail: data }))
+            window.dispatchEvent(new CustomEvent('wbd:announcements', { detail: data }))
           })
           source.addEventListener('update', event => {
             let data
@@ -125,7 +125,7 @@
             } else {
               scheduleUpdatePromptRetry(data)
             }
-            window.dispatchEvent(new CustomEvent('ofm:update', { detail: data }))
+            window.dispatchEvent(new CustomEvent('wbd:update', { detail: data }))
           })
           source.addEventListener('upgraded', event => {
             let data
@@ -133,12 +133,12 @@
             updatePromptSeen = ''
             clearUpdatePromptRetry()
             dismissUpdateToasts()
-            window.dispatchEvent(new CustomEvent('ofm:upgraded', { detail: data }))
+            window.dispatchEvent(new CustomEvent('wbd:upgraded', { detail: data }))
           })
           source.addEventListener('hello', event => {
             let data
             try { data = JSON.parse(event.data) } catch { data = {} }
-            window.dispatchEvent(new CustomEvent('ofm:hello', { detail: data }))
+            window.dispatchEvent(new CustomEvent('wbd:hello', { detail: data }))
           })
         }
         // 升级场景：公告在页面关闭期间到达（插件重启后的首轮轮询），到达推送
@@ -213,7 +213,7 @@
           try {
             const meta = await api('/meta')
             let cached = ''
-            try { cached = window.localStorage?.getItem('ofm.reloadedAt') ?? '' } catch { /* storage unavailable */ }
+            try { cached = window.localStorage?.getItem('wbd.reloadedAt') ?? '' } catch { /* storage unavailable */ }
             await announceReloadNotice(meta, cached, {
               show: () => showToast({
                 title: meta.version !== '' ? `Wb-DeepSeek ${meta.version}` : 'Wb-DeepSeek',
@@ -222,7 +222,7 @@
                 holdMs: 12000,
               }),
               ack: at => post('/reload-notice/ack', { at }),
-              remember: at => { try { window.localStorage?.setItem('ofm.reloadedAt', String(at)) } catch { /* ignore */ } },
+              remember: at => { try { window.localStorage?.setItem('wbd.reloadedAt', String(at)) } catch { /* ignore */ } },
             })
           } catch { /* backend absent */ }
         })()
@@ -231,7 +231,7 @@
 
       ctx.slots.inject('settings.section', () => ctx.slots.register({
         name: 'settings.section',
-        id: 'our-free-model',
+        id: 'wb-deepseek',
         order: 35,
         label: () => t('nav'),
         locale: NS,
@@ -239,7 +239,7 @@
 
       ctx.slots.inject('settings.onboarding', () => ctx.slots.register({
         name: 'settings.onboarding',
-        id: 'our-free-model-announcement',
+        id: 'wb-deepseek-announcement',
         order: -50,
         locale: NS,
       }, props => h(AnnouncementGate, { ...props, t: Object.assign(x => t(x), { locale: localeTag(ctx) }) })))

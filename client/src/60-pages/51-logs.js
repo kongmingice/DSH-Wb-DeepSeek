@@ -15,22 +15,22 @@
       const [page, setPage] = useState(1)
       const safePage = Math.min(page, pages)
       const rows = entries.slice((safePage - 1) * pageSize, safePage * pageSize)
-      return h('div', { className: 'ofm_page' },
+      return h('div', { className: 'wbd_page' },
         h(PageHero, { title: t('logs.title'), sub: t('logs.sub') },
-          h('div', { className: 'ofm_seg' }, [10, 20, 50, 100].map(size => h('button', {
+          h('div', { className: 'wbd_seg' }, [10, 20, 50, 100].map(size => h('button', {
             key: size, type: 'button', 'aria-pressed': pageSize === size ? 'true' : 'false',
             onClick: () => { setPageSize(size); setPage(1) },
           }, String(size)))),
           h(Switch, { checked: auto, label: t('logs.auto'), onChange: () => setAuto(value => !value) }),
           h(Button, { onClick: () => void reload() }, t('dash.refresh'))),
-        ledger.status === 'unavailable' ? h('div', { className: 'ofm_callout' }, h('div', null, t('chan.rpc.unavailable'))) : null,
-        ledger.status === 'loading' ? h('div', { className: 'ofm_skel', style: { minHeight: 200 } }) : null,
+        ledger.status === 'unavailable' ? h('div', { className: 'wbd_callout' }, h('div', null, t('chan.rpc.unavailable'))) : null,
+        ledger.status === 'loading' ? h('div', { className: 'wbd_skel', style: { minHeight: 200 } }) : null,
         ledger.status === 'ready' ? h(Section, {
           title: t('logs.title'),
           hint: t('logs.count').replace('{shown}', String(rows.length)).replace('{total}', String(entries.length)),
         },
-          entries.length === 0 ? h('p', { className: 'ofm_note' }, t('logs.empty'))
-            : h('div', { className: 'ofm_tablewrap' }, h('table', { className: 'ofm_table' },
+          entries.length === 0 ? h('p', { className: 'wbd_note' }, t('logs.empty'))
+            : h('div', { className: 'wbd_tablewrap' }, h('table', { className: 'wbd_table' },
               h('thead', null, h('tr', null,
                 h('th', { key: 'time' }, t('log.time')),
                 h('th', { key: 'chan' }, t('chan.titleSingle')),
@@ -46,26 +46,26 @@
                 h('th', { key: 'reasoning' }, t('log.reasoning')),
                 h('th', { key: 'cache' }, t('log.cache')),
                 h('th', { key: 'total' }, t('log.total')))),
-              h('tbody', null, rows.map((entry, index) => h('tr', { key: index, className: entry.error ? 'ofm_logfailed' : '' },
+              h('tbody', null, rows.map((entry, index) => h('tr', { key: index, className: entry.error ? 'wbd_logfailed' : '' },
                 h('td', null, new Date(entry.ts).toLocaleString()),
                 h('td', null, entry.provider),
                 h('td', null, entry.model),
                 h('td', null, entry.accountId || '—'),
                 h('td', null, entry.channel === 'gateway' ? t('log.viaGateway') : t('log.viaDirect')),
-                h('td', null, entry.error ? h('span', { className: 'ofm_badge unavailable', title: entry.error }, t('log.failed')) : h('span', { className: 'ofm_badge available' }, t('log.ok'))),
-                h('td', { className: 'ofm_num' }, fmtMs(entry.durationMs)),
-                h('td', { className: 'ofm_num' }, fmtMs(entry.ttftMs)),
-                h('td', { className: 'ofm_num' }, fmtTps(entry.tps)),
-                h('td', { className: 'ofm_num' }, fmtInt(entry.inputTokens)),
-                h('td', { className: 'ofm_num' }, fmtInt(entry.outputTokens)),
-                h('td', { className: 'ofm_num' }, Number.isFinite(entry.reasoningTokens) ? fmtInt(entry.reasoningTokens) : '—'),
-                h('td', { className: 'ofm_num' }, Number.isFinite(entry.cacheReadTokens) ? fmtInt(entry.cacheReadTokens) : '—'),
-                h('td', { className: 'ofm_num' }, h('b', null, fmtInt(entry.inputTokens + entry.outputTokens)))))))),
-          pages > 1 ? h('div', { className: 'ofm_row' },
+                h('td', null, entry.error ? h('span', { className: 'wbd_badge unavailable', title: entry.error }, t('log.failed')) : h('span', { className: 'wbd_badge available' }, t('log.ok'))),
+                h('td', { className: 'wbd_num' }, fmtMs(entry.durationMs)),
+                h('td', { className: 'wbd_num' }, fmtMs(entry.ttftMs)),
+                h('td', { className: 'wbd_num' }, fmtTps(entry.tps)),
+                h('td', { className: 'wbd_num' }, fmtInt(entry.inputTokens)),
+                h('td', { className: 'wbd_num' }, fmtInt(entry.outputTokens)),
+                h('td', { className: 'wbd_num' }, Number.isFinite(entry.reasoningTokens) ? fmtInt(entry.reasoningTokens) : '—'),
+                h('td', { className: 'wbd_num' }, Number.isFinite(entry.cacheReadTokens) ? fmtInt(entry.cacheReadTokens) : '—'),
+                h('td', { className: 'wbd_num' }, h('b', null, fmtInt(entry.inputTokens + entry.outputTokens)))))))),
+          pages > 1 ? h('div', { className: 'wbd_row' },
             h(Button, { kind: 'ghost', disabled: safePage <= 1, onClick: () => setPage(value => Math.max(1, value - 1)) }, '‹'),
-            h('span', { className: 'ofm_note' }, t('logs.page').replace('{page}', String(safePage)).replace('{pages}', String(pages))),
+            h('span', { className: 'wbd_note' }, t('logs.page').replace('{page}', String(safePage)).replace('{pages}', String(pages))),
             h(Button, { kind: 'ghost', disabled: safePage >= pages, onClick: () => setPage(value => Math.min(pages, value + 1)) }, '›')) : null,
-          h('p', { className: 'ofm_note' }, t('logs.windowNote'))) : null)
+          h('p', { className: 'wbd_note' }, t('logs.windowNote'))) : null)
     }
 
     /** The gateway page: the pack's OpenAI endpoint plus this plugin's relay. */

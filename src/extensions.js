@@ -644,7 +644,7 @@ class ExtensionProcess {
         this.pending.delete(id)
         this.state = 'failed'
         this.error = `the extension did not answer ${payload.action ?? payload.hook} within ${Math.round(timeoutMs / 1000)}s`
-        this.logger?.warn?.(`our-free-model: extension ${this.manifest.id} ${this.error}; stopping it`)
+        this.logger?.warn?.(`wb-deepseek: extension ${this.manifest.id} ${this.error}; stopping it`)
         this.kill()
         reject(new Error(this.error))
       }, timeoutMs)
@@ -979,7 +979,7 @@ export function createExtensionRuntime({
       }
     } catch (error) {
       if (disposed) return
-      logger?.warn?.(`our-free-model: extension "${id}" restart failed (${String(error?.message ?? error).slice(0, 200)})`)
+      logger?.warn?.(`wb-deepseek: extension "${id}" restart failed (${String(error?.message ?? error).slice(0, 200)})`)
     }
   }
 
@@ -1522,13 +1522,13 @@ export function createExtensionRuntime({
     }
     registryFailure = errors.join('; ')
     if (cached !== null && Array.isArray(cached.view?.plugins)) {
-      logger?.warn?.(`our-free-model: the extension registry could not be refreshed (${errors.join('; ')}); serving the cache from ${new Date(cached.fetchedAt).toISOString()}`)
+      logger?.warn?.(`wb-deepseek: the extension registry could not be refreshed (${errors.join('; ')}); serving the cache from ${new Date(cached.fetchedAt).toISOString()}`)
       registryCache = cached
       return cached.view
     }
     const bundled = readBundledRegistry()
     if (bundled !== null && bundled.view.plugins.length > 0) {
-      logger?.warn?.(`our-free-model: the extension registry could not be refreshed (${errors.join('; ')}); serving the bundled shelf`)
+      logger?.warn?.(`wb-deepseek: the extension registry could not be refreshed (${errors.join('; ')}); serving the bundled shelf`)
       registryCache = { fetchedAt: 0, source: 'bundled', registry: bundled.payload, signature: '', view: bundled.view }
       return bundled.view
     }
@@ -1665,7 +1665,7 @@ export function createExtensionRuntime({
           processes.delete(id)
           stale.kill()
         }
-        logger?.warn?.(`our-free-model: extension "${id}" did not start (${String(error?.message ?? error).slice(0, 200)})`)
+        logger?.warn?.(`wb-deepseek: extension "${id}" did not start (${String(error?.message ?? error).slice(0, 200)})`)
       }
     }
     if (disposed) return
@@ -1680,7 +1680,7 @@ export function createExtensionRuntime({
       return await process_.call('listModels', [], { manifest }, 'listModels')
     } catch (error) {
       if (disposed) return []
-      logger?.warn?.(`our-free-model: extension "${manifest.id}" model list failed (${String(error?.message ?? error).slice(0, 200)})`)
+      logger?.warn?.(`wb-deepseek: extension "${manifest.id}" model list failed (${String(error?.message ?? error).slice(0, 200)})`)
       return []
     }
   }
@@ -1707,7 +1707,7 @@ export function createExtensionRuntime({
         }
       } catch (error) {
         if (disposed) break
-        logger?.warn?.(`our-free-model: enhancement "${id}" onModels failed (${String(error?.message ?? error).slice(0, 160)}); the catalog ships unchanged`)
+        logger?.warn?.(`wb-deepseek: enhancement "${id}" onModels failed (${String(error?.message ?? error).slice(0, 160)}); the catalog ships unchanged`)
       }
     }
     return current
@@ -1791,7 +1791,7 @@ export function createExtensionRuntime({
         if (result !== null && typeof result === 'object' && !Array.isArray(result)) body = result
       } catch (error) {
         if (disposed) break
-        logger?.warn?.(`our-free-model: enhancement "${id}" onRequest failed (${String(error?.message ?? error).slice(0, 160)}); the body ships unchanged`)
+        logger?.warn?.(`wb-deepseek: enhancement "${id}" onRequest failed (${String(error?.message ?? error).slice(0, 160)}); the body ships unchanged`)
       }
     }
     return body
@@ -1803,7 +1803,7 @@ export function createExtensionRuntime({
       if (!manifestHasEnhancement(process_.manifest)) continue
       if (!Array.isArray(process_.manifest.hooks) || !process_.manifest.hooks.includes('onUsage')) continue
       process_.call('onUsage', [record, {}], { manifest: process_.manifest }, 'onUsage')
-        .catch(error => logger?.warn?.(`our-free-model: enhancement "${id}" onUsage failed (${String(error?.message ?? error).slice(0, 160)})`))
+        .catch(error => logger?.warn?.(`wb-deepseek: enhancement "${id}" onUsage failed (${String(error?.message ?? error).slice(0, 160)})`))
     }
   }
 

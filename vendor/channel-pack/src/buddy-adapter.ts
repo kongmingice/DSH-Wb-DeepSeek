@@ -1525,7 +1525,7 @@ export class BuddyAdapter extends LlmAdapter {
       }
       if (refreshedCredential !== undefined && refreshedCredential.access_token.length > 0) {
         credential = refreshedCredential
-        response = await this.send(credential, body, options)
+        response = await this.send(credential, preferredBody, options)
         if (response.ok) {
           yield* this.consumeSse(response, options, currentAccountId)
           return
@@ -1554,7 +1554,7 @@ export class BuddyAdapter extends LlmAdapter {
           rotated = true
           credential = next.credential as BuddyCredential
           currentAccountId = next.entry.id
-          response = await this.send(credential, body, options)
+        response = await this.send(credential, preferredBody, options)
           if (response.ok) {
             yield* this.consumeSse(response, options, currentAccountId)
             return
@@ -1659,7 +1659,7 @@ export class BuddyAdapter extends LlmAdapter {
             + `—— 不换号、不写限流标记：饱和是模型级，池里其它账号会撞同一堵墙`,
           )
           await sleepMs(waitMs)
-          response = await this.send(credential, body, options)
+        response = await this.send(credential, preferredBody, options)
           if (response.ok) {
             yield* this.consumeSse(response, options, currentAccountId)
             return
@@ -1752,7 +1752,7 @@ export class BuddyAdapter extends LlmAdapter {
           tried.add(next.entry.id)
           credential = next.credential as BuddyCredential
           currentAccountId = next.entry.id
-          response = await this.send(credential, body, options)
+        response = await this.send(credential, preferredBody, options)
           if (response.ok) {
             yield* this.consumeSse(response, options, currentAccountId)
             return

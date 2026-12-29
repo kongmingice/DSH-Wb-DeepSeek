@@ -41,7 +41,7 @@ import tls from 'node:tls'
 import { loadEacRootCa } from './eac.js'
 import { RELEASE_REPOSITORY, fetchReleaseNotes } from '../packages/standalone/release-notes.mjs'
 
-const REPO = 'Ebony-Vinyl/dsh-our-free-model'
+const REPO = 'kongmingice/Wb-DeepSeek'
 
 // Only use an announcement for the exact target version. The UI sanitizes
 // its HTML with the same allowlist as the announcement panel.
@@ -298,7 +298,7 @@ export class AnnouncementFeed {  /**
     const acceptable = parsed !== null && parsed.username === '' && parsed.password === ''
       && (parsed.protocol === 'https:' || (parsed.protocol === 'http:' && loopback))
     if (!acceptable) {
-      this.deps.log?.('our-free-model: ignoring feedUrl override — it must be an https URL (loopback http is allowed) without credentials')
+      this.deps.log?.('wb-deepseek: ignoring feedUrl override — it must be an https URL (loopback http is allowed) without credentials')
       return defaults
     }
     return [expanded, ...defaults]
@@ -323,13 +323,13 @@ export class AnnouncementFeed {  /**
         const arrived = hadCache && this.deps.onArrival !== undefined
           ? feed.announcements.filter(item => !previousIds.has(item.id))
           : []
-        for (const item of arrived) this.deps.log?.(`our-free-model: announcement arrived "${item.title}"`)
+        for (const item of arrived) this.deps.log?.(`wb-deepseek: announcement arrived "${item.title}"`)
         if (arrived.length > 0) this.deps.onArrival?.(arrived)
         this.persist()
         return { arrived, total: feed.announcements.length, source }
       } catch (error) {
         this.error = String(error?.message ?? error)
-        this.deps.log?.(`our-free-model: feed poll failed (${this.error})`)
+        this.deps.log?.(`wb-deepseek: feed poll failed (${this.error})`)
         return { arrived: [], total: this.cache.announcements.length, source: this.cache.source }
       } finally {
         this.polling = null
@@ -347,7 +347,7 @@ export class AnnouncementFeed {  /**
         announcements: this.cache.announcements, knownIds: [...this.knownIds] }))
       fs.renameSync(temp, this.deps.cacheFile)
     } catch (error) {
-      this.deps.log?.(`our-free-model: could not persist the feed cache (${error?.message ?? error})`)
+      this.deps.log?.(`wb-deepseek: could not persist the feed cache (${error?.message ?? error})`)
     }
   }
 
@@ -506,7 +506,7 @@ export class ReleaseAnnouncementStore {
       fs.writeFileSync(temp, JSON.stringify(this.state))
       fs.renameSync(temp, this.deps.cacheFile)
     } catch (error) {
-      this.deps.log?.(`our-free-model: could not persist release announcements (${error?.message ?? error})`)
+      this.deps.log?.(`wb-deepseek: could not persist release announcements (${error?.message ?? error})`)
     }
   }
 
@@ -539,13 +539,13 @@ export class ReleaseAnnouncementStore {
         if (this.closed) return { arrived: [], total: this.state.announcements.length, source: this.state.source }
         if (intro === null || intro === undefined) {
           this.error = `release introduction unavailable for v${pending}`
-          this.deps.log?.(`our-free-model: ${this.error}`)
+          this.deps.log?.(`wb-deepseek: ${this.error}`)
           return { arrived: [], total: this.state.announcements.length, source: this.state.source }
         }
         const item = releaseAnnouncementItem({ ...intro, version: intro.version ?? pending })
         if (item === null) {
           this.error = `release introduction invalid for v${pending}`
-          this.deps.log?.(`our-free-model: ${this.error}`)
+          this.deps.log?.(`wb-deepseek: ${this.error}`)
           return { arrived: [], total: this.state.announcements.length, source: this.state.source }
         }
         const existed = this.state.announcements.some(row => row.id === item.id)
@@ -566,7 +566,7 @@ export class ReleaseAnnouncementStore {
       } catch (error) {
         if (!this.closed) {
           this.error = String(error?.message ?? error)
-          this.deps.log?.(`our-free-model: release introduction failed (${this.error})`)
+          this.deps.log?.(`wb-deepseek: release introduction failed (${this.error})`)
         }
         return { arrived: [], total: this.state.announcements.length, source: this.state.source }
       } finally {

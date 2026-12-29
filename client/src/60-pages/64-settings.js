@@ -64,10 +64,10 @@
         }
       }
 
-      if (summary.status === 'loading' && summary.data === undefined) return h('div', { className: 'ofm_root' }, h('p', { className: 'ofm_note' }, t('loading')))
+      if (summary.status === 'loading' && summary.data === undefined) return h('div', { className: 'wbd_root' }, h('p', { className: 'wbd_note' }, t('loading')))
       if (summary.status === 'error') {
-        return h('div', { className: 'ofm_root' },
-          h('div', { className: 'ofm_callout ofm_error' }, h('div', null, h('b', null, t('loadFailed')), h('div', null, summary.error))),
+        return h('div', { className: 'wbd_root' },
+          h('div', { className: 'wbd_callout wbd_error' }, h('div', null, h('b', null, t('loadFailed')), h('div', null, summary.error))),
           h('div', null, h(Button, { onClick: () => summary.reload() }, t('retry'))))
       }
       const data = summary.data

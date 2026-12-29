@@ -1,8 +1,8 @@
     // Navigation manifest: 模型 opens WorkBuddy directly and 调优 opens the
     // Token Saver directly; both are single destinations without a sub-page dock.
     // 运维 keeps its dashboard/log/gateway sub-pages.
-    const EFFECTS_KEY = 'ofm.visualEffects'
-    const TAB_KEY = 'ofm.tab'
+    const EFFECTS_KEY = 'wbd.visualEffects'
+    const TAB_KEY = 'wbd.tab'
     const TABS = ['free', 'saver', 'ledger', 'logs', 'gateway']
 
     function Shell(props) {
@@ -186,7 +186,7 @@
         tabRefs.current[next]?.focus?.()
       }
       const nav = h('nav', {
-        className: 'ofm_nav',
+        className: 'wbd_nav',
         ref: navRef,
         'data-dock': dockOpen ? 'open' : 'closed',
         onMouseEnter: cancelDockClose,
@@ -194,16 +194,16 @@
       },
         /* Floating Dynamic Island capsule: brand+active page | primary groups */
         h('div', {
-          className: 'ofm_island',
+          className: 'wbd_island',
           onMouseMove: event => {
             const rect = event.currentTarget.getBoundingClientRect()
-            event.currentTarget.style.setProperty('--ofm-mx', `${Math.round(event.clientX - rect.left)}px`)
-            event.currentTarget.style.setProperty('--ofm-my', `${Math.round(event.clientY - rect.top)}px`)
+            event.currentTarget.style.setProperty('--wbd-mx', `${Math.round(event.clientX - rect.left)}px`)
+            event.currentTarget.style.setProperty('--wbd-my', `${Math.round(event.clientY - rect.top)}px`)
           },
         },
           h('button', {
             type: 'button',
-            className: 'ofm_navbrand',
+            className: 'wbd_navbrand',
             title: `${t('title')} · ${tabLabel[tab] ?? ''}`,
             onClick: () => {
               cancelDockClose()
@@ -212,13 +212,13 @@
               setDockOpen(open => current.items.length > 1 ? !open : false)
             },
           },
-            h('span', { className: 'ofm_navmark', 'aria-hidden': 'true' },
+            h('span', { className: 'wbd_navmark', 'aria-hidden': 'true' },
               h('img', { src: BRAND_ICON, alt: '' })),
-            h('span', { className: 'ofm_navhere' },
-              h('span', { className: 'ofm_navdot', 'aria-hidden': 'true' }),
+            h('span', { className: 'wbd_navhere' },
+              h('span', { className: 'wbd_navdot', 'aria-hidden': 'true' }),
               tabLabel[tab] ?? t('title'))),
-          h('span', { className: 'ofm_navsep', 'aria-hidden': 'true' }),
-          h('div', { className: 'ofm_navgroups', role: 'tablist', 'aria-label': t('nav.menu'), onKeyDown: event => {
+          h('span', { className: 'wbd_navsep', 'aria-hidden': 'true' }),
+          h('div', { className: 'wbd_navgroups', role: 'tablist', 'aria-label': t('nav.menu'), onKeyDown: event => {
             if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return
             event.preventDefault()
             const index = groups.findIndex(entry => entry.gid === activeGroup.gid)
@@ -229,10 +229,10 @@
             if (!next.items.includes(tab)) setTab(next.items[0])
             groupRefs.current[next.gid]?.focus?.()
           } },
-            h('span', { className: 'ofm_groupglider', 'aria-hidden': 'true',
+            h('span', { className: 'wbd_groupglider', 'aria-hidden': 'true',
               style: { transform: `translate(${groupGlider.left}px, ${groupGlider.top}px)`, width: `${groupGlider.width}px`, height: `${groupGlider.height}px` } }),
             groups.map(group => h('button', {
-              key: group.gid, type: 'button', role: 'tab', className: 'ofm_navgroup',
+              key: group.gid, type: 'button', role: 'tab', className: 'wbd_navgroup',
               'aria-selected': group.gid === activeGroup.gid ? 'true' : 'false',
               'data-on': group.gid === activeGroup.gid ? 'true' : 'false',
               'data-current': group.items.includes(tab) ? 'true' : 'false',
@@ -241,7 +241,7 @@
               'data-pages': group.items.join(','),
               tabIndex: group.gid === activeGroup.gid ? 0 : -1,
               ref: node => { groupRefs.current[group.gid] = node },
-              id: `ofm-group-${group.gid}`,
+              id: `wbd-group-${group.gid}`,
               onMouseEnter: () => { cancelDockClose(); setGroupId(group.gid); setDockOpen(group.items.length > 1) },
               onFocus: () => { cancelDockClose(); setGroupId(group.gid); setDockOpen(group.items.length > 1) },
               onClick: () => {
@@ -258,14 +258,14 @@
             }, group.title))),
           ),
         /* Sub-tab dock exists only for groups that really have sub-pages. */
-        activeGroup.items.length > 1 ? h('div', { className: 'ofm_navdock', onMouseEnter: cancelDockClose, onMouseLeave: scheduleDockClose },
-          h('div', { className: 'ofm_tabs', role: 'tablist', 'aria-label': t('title'), onKeyDown: event => {
+        activeGroup.items.length > 1 ? h('div', { className: 'wbd_navdock', onMouseEnter: cancelDockClose, onMouseLeave: scheduleDockClose },
+          h('div', { className: 'wbd_tabs', role: 'tablist', 'aria-label': t('title'), onKeyDown: event => {
             if (event.key === 'ArrowRight' || event.key === 'ArrowDown') { event.preventDefault(); return step(1) }
             if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') { event.preventDefault(); return step(-1) }
             if (event.key === 'Home') { event.preventDefault(); setTab(flatIds[0]); tabRefs.current[flatIds[0]]?.focus?.(); return }
             if (event.key === 'End') { event.preventDefault(); setTab(flatIds.at(-1)); tabRefs.current[flatIds.at(-1)]?.focus?.() }
           } },
-            h('span', { className: 'ofm_tabglider', 'aria-hidden': 'true',
+            h('span', { className: 'wbd_tabglider', 'aria-hidden': 'true',
               style: {
                 transform: `translate(${glider.left}px, ${glider.top}px)`,
                 width: `${glider.width}px`,
@@ -273,13 +273,13 @@
                 opacity: activeTabInStrip && glider.width > 0 ? 1 : 0,
               } }),
             stripIds.map((id, index) => h('button', {
-              key: `${activeGroup.gid}-${id}`, type: 'button', role: 'tab', 'aria-selected': tab === id ? 'true' : 'false', className: 'ofm_tab', 'data-on': tab === id ? 'true' : 'false',
+              key: `${activeGroup.gid}-${id}`, type: 'button', role: 'tab', 'aria-selected': tab === id ? 'true' : 'false', className: 'wbd_tab', 'data-on': tab === id ? 'true' : 'false',
               style: { '--ti': index },
               tabIndex: tab === id ? 0 : -1,
               ref: node => { tabRefs.current[id] = node },
-              id: `ofm-tab-${id}`, 'aria-controls': 'ofm-workspace',
+              id: `wbd-tab-${id}`, 'aria-controls': 'wbd-workspace',
               onClick: () => jumpTo(id),
-            }, tabLabel[id], tabCount[id] === null || tabCount[id] === undefined ? null : h('span', { className: 'ofm_tabnum' }, String(tabCount[id])))))) : null)
+            }, tabLabel[id], tabCount[id] === null || tabCount[id] === undefined ? null : h('span', { className: 'wbd_tabnum' }, String(tabCount[id])))))) : null)
 
       const page = tab === 'saver' ? h(SaverPage, { t })
         : tab === 'ledger' ? h(LedgerPage, { t, ctx })
@@ -287,12 +287,12 @@
         : tab === 'gateway' ? h(GatewayPage, { t, ctx })
         : h(FreePage, { t, ctx, summary })
 
-      return h('div', { className: 'ofm_root ofm_shell', ref: shellRef, 'data-ofm-effects': effects ? 'on' : 'off', 'data-ofm-active': active ? 'true' : 'false' },
+      return h('div', { className: 'wbd_root wbd_shell', ref: shellRef, 'data-wbd-effects': effects ? 'on' : 'off', 'data-wbd-active': active ? 'true' : 'false' },
         nav,
-        h('div', { className: 'ofm_workspace', id: 'ofm-workspace', role: 'tabpanel', 'aria-label': t('title') }, page),
-        h('footer', { className: 'ofm_shellfoot' },
+        h('div', { className: 'wbd_workspace', id: 'wbd-workspace', role: 'tabpanel', 'aria-label': t('title') }, page),
+        h('footer', { className: 'wbd_shellfoot' },
           h('button', {
-            type: 'button', className: 'ofm_linkbtn',
+            type: 'button', className: 'wbd_linkbtn',
             onClick: () => setDisclaimerOpen(true),
           }, t('disclaimer.reopen'))),
         disclaimerOpen && disclaimer !== undefined

@@ -21,7 +21,7 @@ function publicModelRows(snapshot) {
       id: entry.id,
       object: "model",
       created: Math.floor(Date.now() / 1e3),
-      owned_by: "our-free-model",
+      owned_by: "wb-deepseek",
       ...entry.channel === "eac" ? {
         ...entry.pinned ? { x_ofm_recommended: true } : {},
         ...entry.popular ? { x_ofm_popular: true } : {},
@@ -309,7 +309,7 @@ function createModelRuntime({
   availability,
   catalogStore,
   logger = console,
-  attributionUserAgent = "our-free-model",
+  attributionUserAgent = "wb-deepseek",
   resolveImage,
   sealedCredential = () => null,
   onSealedUnavailable = () => {
@@ -533,7 +533,7 @@ function createModelRuntime({
         if (listing.length > 0) rows = freeListingRows(listing);
         lastListingAt = Date.now();
       } catch (error) {
-        if (!disposed) logger.warn?.(`our-free-model: model listing refresh failed (${error?.message ?? error}); keeping the cached catalog`);
+        if (!disposed) logger.warn?.(`wb-deepseek: model listing refresh failed (${error?.message ?? error}); keeping the cached catalog`);
       }
     }
     if (disposed) return { catalog, sources };
@@ -565,7 +565,7 @@ function createModelRuntime({
       try {
         await accountChannelRuntime.refresh();
       } catch (error) {
-        logger.warn?.(`our-free-model: account catalog refresh failed (${error?.message ?? error})`);
+        logger.warn?.(`wb-deepseek: account catalog refresh failed (${error?.message ?? error})`);
       }
     }
     if (disposed) return { catalog, sources };
@@ -596,10 +596,10 @@ function createModelRuntime({
       if (error?.code === CODE.credential) {
         sealedCatalog = [];
         catalogStore.update({ sealIds: [] });
-        logger.warn?.("our-free-model: the sealed lane refused its credential; its models are hidden until it is accepted again");
+        logger.warn?.("wb-deepseek: the sealed lane refused its credential; its models are hidden until it is accepted again");
         return { ok: false, count: 0 };
       }
-      logger.warn?.(`our-free-model: sealed lane listing failed (${error?.code ?? "unknown"}); keeping its cached roster`);
+      logger.warn?.(`wb-deepseek: sealed lane listing failed (${error?.code ?? "unknown"}); keeping its cached roster`);
       return { ok: false, count: sealedCatalog.length };
     }
   }
@@ -618,7 +618,7 @@ function createModelRuntime({
       catalogStore.update({ kiloRows: kiloCatalog });
       return true;
     } catch (error) {
-      if (!disposed) logger.warn?.(`our-free-model: Kilo channel listing failed (${error?.code ?? error?.message ?? "unknown"}); keeping its cached roster`);
+      if (!disposed) logger.warn?.(`wb-deepseek: Kilo channel listing failed (${error?.code ?? error?.message ?? "unknown"}); keeping its cached roster`);
       return false;
     }
   }
@@ -626,7 +626,7 @@ function createModelRuntime({
     if (disposed) return { data: [] };
     const started = Date.now();
     const listing = await getJson("/inference/v1/models", {
-      session: sessionFor("catalog:our-free-model"),
+      session: sessionFor("catalog:wb-deepseek"),
       attributionUserAgent,
       signal: lifetime.signal
     });
@@ -666,7 +666,7 @@ function createModelRuntime({
     const allThrottled = verdicts.length > 0 && verdicts.every((row) => row.state === STATE.throttled);
     if (allThrottled) {
       probeBackoffUntil = Date.now() + 30 * 6e4;
-      logger.warn?.("our-free-model: the manual probe hit the lane quota; the breaker now carries the window");
+      logger.warn?.("wb-deepseek: the manual probe hit the lane quota; the breaker now carries the window");
     } else {
       probeBackoffUntil = 0;
     }
@@ -709,7 +709,7 @@ function createModelRuntime({
       availability.flush();
       probeBackoffUntil = 0;
       emitTopology();
-      logger.info?.(`our-free-model: egress changed to ${seen.ip}${seen.country ? ` (${seen.country})` : ""}; previous availability marked stale`);
+      logger.info?.(`wb-deepseek: egress changed to ${seen.ip}${seen.country ? ` (${seen.country})` : ""}; previous availability marked stale`);
     }
     return true;
   }

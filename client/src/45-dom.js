@@ -186,9 +186,9 @@
 
     function installClientInteractions() {
       const root = document.documentElement
-      const scope = '.ofm_root,.ofm_scrim,.ofm_toasts,[data-ofm-announcement-root],[data-ofm-extension-detail-root]'
-      const dialogSelector = '.ofm_scrim [aria-modal="true"],.ofm_cmdscrim[aria-modal="true"],.ofm_engineoverlay[aria-modal="true"]'
-      const tablistSelector = '.ofm_root :is(.ofm_tabs,.ofm_navgroups,.ofm_workspacetabs)'
+      const scope = '.wbd_root,.wbd_scrim,.wbd_toasts,[data-wbd-announcement-root],[data-wbd-extension-detail-root]'
+      const dialogSelector = '.wbd_scrim [aria-modal="true"],.wbd_cmdscrim[aria-modal="true"],.wbd_engineoverlay[aria-modal="true"]'
+      const tablistSelector = '.wbd_root :is(.wbd_tabs,.wbd_navgroups,.wbd_workspacetabs)'
       const focusSelector = 'button:not(:disabled),a[href],input:not(:disabled):not([type="hidden"]),select:not(:disabled),textarea:not(:disabled),iframe,[tabindex]:not([tabindex="-1"])'
       const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')
       const dialogs = new Map()
@@ -206,8 +206,8 @@
       let lastFocus = document.activeElement
       let composing = false
       let compositionEnded = 0
-      const previousQuality = root.getAttribute('data-ofm-quality')
-      const previousVisibility = root.getAttribute('data-ofm-visible')
+      const previousQuality = root.getAttribute('data-wbd-quality')
+      const previousVisibility = root.getAttribute('data-wbd-visible')
       const listen = (target, type, callback, options) => {
         target.addEventListener(type, callback, options)
         listeners.push(() => target.removeEventListener(type, callback, options))
@@ -225,8 +225,8 @@
       const setAttribute = (node, name, value) => { if (node.getAttribute(name) !== value) node.setAttribute(name, value) }
       const syncMotion = () => {
         const quality = root.dataset.quality ?? root.dataset.ofmQuality
-        setAttribute(root, 'data-ofm-quality', ['low', 'balanced', 'high'].includes(quality) ? quality : 'balanced')
-        setAttribute(root, 'data-ofm-visible', document.hidden ? 'false' : 'true')
+        setAttribute(root, 'data-wbd-quality', ['low', 'balanced', 'high'].includes(quality) ? quality : 'balanced')
+        setAttribute(root, 'data-wbd-visible', document.hidden ? 'false' : 'true')
       }
       const restoreInert = () => {
         for (const [node, wasInert] of inertNodes) node.inert = wasInert
@@ -331,16 +331,16 @@
           for (const tab of tabs) resize?.observe(tab)
           observedTabs.set(list, tabs)
           const active = tabs.find(tab => tab.getAttribute('aria-selected') === 'true')
-          const glider = list.querySelector('.ofm_tabglider,.ofm_groupglider')
+          const glider = list.querySelector('.wbd_tabglider,.wbd_groupglider')
           const geometry = active && glider ? [active.offsetLeft, active.offsetTop, active.offsetWidth, active.offsetHeight] : [0, 0, 0, 0]
           const scroll = active && list.dataset.ofmSelected !== active.id
             ? [active.offsetLeft, active.offsetWidth, list.clientWidth, list.scrollLeft] : undefined
           writes.push(() => {
             for (const tab of tabs) tab.tabIndex = tab === active ? 0 : -1
             if (glider) {
-              for (const [index, name] of ['x', 'y', 'width', 'height'].entries()) glider.style.setProperty(`--ofm-glider-${name}`, `${geometry[index]}px`)
-              glider.style.setProperty('--ofm-glider-opacity', geometry[2] > 0 ? '1' : '0')
-              glider.setAttribute('data-ofm-positioned', 'true')
+              for (const [index, name] of ['x', 'y', 'width', 'height'].entries()) glider.style.setProperty(`--wbd-glider-${name}`, `${geometry[index]}px`)
+              glider.style.setProperty('--wbd-glider-opacity', geometry[2] > 0 ? '1' : '0')
+              glider.setAttribute('data-wbd-positioned', 'true')
             }
             if (scroll) {
               const [left, width, viewport, offset] = scroll
@@ -367,7 +367,7 @@
         if (relevant) schedule()
       })
       mutations.observe(root, { subtree: true, childList: true, attributes: true,
-        attributeFilter: ['aria-selected', 'aria-modal', 'hidden', 'data-dock', 'data-quality', 'data-ofm-quality'] })
+        attributeFilter: ['aria-selected', 'aria-modal', 'hidden', 'data-dock', 'data-quality', 'data-wbd-quality'] })
       const keydown = event => {
         const dialog = topDialog()
         const inScope = scoped(event.target)
@@ -375,7 +375,7 @@
         const buffered = composing || event.isComposing || event.keyCode === 229 || performance.now() - compositionEnded < 40
         if (buffered) { event.stopImmediatePropagation(); return }
         const editing = event.target instanceof Element && event.target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"]')
-        if (editing && ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' || event.key === '/' && !event.target.closest('.ofm_cmdscrim'))) {
+        if (editing && ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' || event.key === '/' && !event.target.closest('.wbd_cmdscrim'))) {
           event.stopImmediatePropagation()
           return
         }
@@ -398,12 +398,12 @@
         if (dialog && event.key === 'Escape') {
           event.preventDefault()
           event.stopImmediatePropagation()
-          if (dialog.matches('.ofm_cmdscrim')) dialog.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }))
-          else if (dialog.matches('.ofm_extdetail') || dialog.querySelector('.ofm_loginbody')) {
-            dialog.querySelector('.ofm_annfoot button:last-child,.ofm_modalfoot button:last-child')?.click()
-          } else if (dialog.matches('.ofm_engineoverlay')) dialog.dispatchEvent(new Event('cancel', { bubbles: false, cancelable: true }))
-          else if (dialog.closest('[data-ofm-urgent]')) dialog.querySelector('.ofm_modalfoot button:not(:disabled)')?.click()
-          else if (dialog.matches('.ofm_updateprompt')) dialog.querySelector('[data-ofm-update-close]:not(:disabled)')?.click()
+          if (dialog.matches('.wbd_cmdscrim')) dialog.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }))
+          else if (dialog.matches('.wbd_extdetail') || dialog.querySelector('.wbd_loginbody')) {
+            dialog.querySelector('.wbd_annfoot button:last-child,.wbd_modalfoot button:last-child')?.click()
+          } else if (dialog.matches('.wbd_engineoverlay')) dialog.dispatchEvent(new Event('cancel', { bubbles: false, cancelable: true }))
+          else if (dialog.closest('[data-wbd-urgent]')) dialog.querySelector('.wbd_modalfoot button:not(:disabled)')?.click()
+          else if (dialog.matches('.wbd_updateprompt')) dialog.querySelector('[data-wbd-update-close]:not(:disabled)')?.click()
           return
         }
         const tab = event.target instanceof Element ? event.target.closest('[role="tab"]') : null
@@ -428,7 +428,7 @@
           current.list.scrollLeft = cancelled ? current.startScroll : current.nextScroll
           suppressedClick = { target: current.list, expires: performance.now() + 500 }
         }
-        current.list.removeAttribute('data-ofm-dragging')
+        current.list.removeAttribute('data-wbd-dragging')
         if (current.list.hasPointerCapture?.(current.id)) current.list.releasePointerCapture(current.id)
       }
       listen(document, 'pointerdown', event => {
@@ -450,7 +450,7 @@
           if (Math.abs(dx) < 8 || Math.abs(dx) <= Math.abs(dy)) return
           gesture.dragging = true
           gesture.list.setPointerCapture?.(gesture.id)
-          gesture.list.setAttribute('data-ofm-dragging', 'true')
+          gesture.list.setAttribute('data-wbd-dragging', 'true')
         }
         event.preventDefault()
         gesture.nextScroll = Math.max(0, Math.min(gesture.maxScroll, gesture.startScroll - dx))
@@ -473,7 +473,7 @@
         }
       }, true)
       // The island's page handler reads its bounds on every emulated mousemove.
-      listen(document, 'mousemove', event => { if (event.target instanceof Element && event.target.closest('.ofm_root .ofm_island')) event.stopImmediatePropagation() }, true)
+      listen(document, 'mousemove', event => { if (event.target instanceof Element && event.target.closest('.wbd_root .wbd_island')) event.stopImmediatePropagation() }, true)
       listen(document, 'mouseover', event => { if (gesture?.dragging) event.stopImmediatePropagation() }, true)
       listen(document, 'keydown', keydown, true)
       listen(document, 'compositionstart', () => { composing = true }, true)
@@ -500,10 +500,10 @@
         for (const [dialog, state] of dialogs) restoreAttribute(dialog, 'tabindex', state.tabindex)
         for (const list of tablists) {
           delete list.dataset.ofmSelected
-          list.querySelectorAll('[data-ofm-positioned]').forEach(glider => glider.removeAttribute('data-ofm-positioned'))
+          list.querySelectorAll('[data-wbd-positioned]').forEach(glider => glider.removeAttribute('data-wbd-positioned'))
         }
-        restoreAttribute(root, 'data-ofm-quality', previousQuality)
-        restoreAttribute(root, 'data-ofm-visible', previousVisibility)
+        restoreAttribute(root, 'data-wbd-quality', previousQuality)
+        restoreAttribute(root, 'data-wbd-visible', previousVisibility)
       }
     }
 
@@ -513,17 +513,17 @@
     // host attaches to document.body, outside the app root, and needs no
     // react-dom — the body renders through the same allowlist parser.
     function toastHost() {
-      let host = document.querySelector('.ofm_toasts')
+      let host = document.querySelector('.wbd_toasts')
       if (host === null) {
         host = document.createElement('div')
-        host.className = 'ofm_toasts'
+        host.className = 'wbd_toasts'
         document.body.appendChild(host)
       }
       return host
     }
 
     function releaseUrl(version) {
-      return 'https://github.com/Ebony-Vinyl/dsh-our-free-model/releases/tag/v' + encodeURIComponent(version)
+      return 'https://github.com/kongmingice/Wb-DeepSeek/releases/tag/release-' + encodeURIComponent(version)
     }
 
     let activeUpdatePrompt
@@ -561,7 +561,7 @@
 
     function dismissUpdateToasts() {
       try {
-        for (const node of document.querySelectorAll('.ofm_toast[data-ofm-update-toast="true"]')) node.remove()
+        for (const node of document.querySelectorAll('.wbd_toast[data-wbd-update-toast="true"]')) node.remove()
       } catch { /* best effort */ }
     }
 
@@ -581,7 +581,7 @@
       const body = t('toast.updateBody').replace('{latest}', data.latest ?? '').replace('{current}', data.current ?? '')
       const card = showToast({ title: t('toast.updateTitle'), body, tone: 'update', holdMs: 0 })
       if (!card) return
-      card.setAttribute('data-ofm-update-toast', 'true')
+      card.setAttribute('data-wbd-update-toast', 'true')
       let timer = setTimeout(() => card.remove(), 16000)
       timer.unref?.()
       const open = () => {
@@ -606,7 +606,7 @@
         const summary = document.createElement('summary')
         const area = document.createElement('div')
         summary.textContent = t('upgrade.expand')
-        area.className = 'ofm_toastbody'
+        area.className = 'wbd_toastbody'
         details.appendChild(summary)
         details.appendChild(area)
         details.addEventListener('toggle', () => {
@@ -618,10 +618,10 @@
         card.appendChild(details)
       }
       const row = document.createElement('div')
-      row.className = 'ofm_toastactions'
+      row.className = 'wbd_toastactions'
       const view = document.createElement('button')
       view.type = 'button'
-      view.className = 'ofm_btn primary'
+      view.className = 'wbd_btn primary'
       view.textContent = t('updatePrompt.view')
       view.addEventListener('click', event => {
         event.stopPropagation()
@@ -645,100 +645,100 @@
 
       const current = String(data.current ?? '') || '—'
       const latest = String(data.latest)
-      const scrim = updateNode('div', 'ofm_scrim')
-      scrim.setAttribute('data-ofm-update-prompt', 'true')
-      const modal = updateNode('div', 'ofm_updateprompt')
+      const scrim = updateNode('div', 'wbd_scrim')
+      scrim.setAttribute('data-wbd-update-prompt', 'true')
+      const modal = updateNode('div', 'wbd_updateprompt')
       modal.setAttribute('role', 'dialog')
       modal.setAttribute('aria-modal', 'true')
-      modal.setAttribute('aria-labelledby', 'ofm-update-title')
-      modal.setAttribute('aria-describedby', 'ofm-update-sub')
+      modal.setAttribute('aria-labelledby', 'wbd-update-title')
+      modal.setAttribute('aria-describedby', 'wbd-update-sub')
 
-      const glow = updateNode('span', 'ofm_updateprompt_glow')
+      const glow = updateNode('span', 'wbd_updateprompt_glow')
       glow.setAttribute('aria-hidden', 'true')
-      const head = updateNode('div', 'ofm_updateprompt_head')
-      const mark = updateNode('span', 'ofm_updateprompt_mark', '↑')
+      const head = updateNode('div', 'wbd_updateprompt_head')
+      const mark = updateNode('span', 'wbd_updateprompt_mark', '↑')
       mark.setAttribute('aria-hidden', 'true')
-      const heading = updateNode('div', 'ofm_updateprompt_heading')
-      heading.appendChild(updateNode('span', 'ofm_updateprompt_eyebrow', t('updatePrompt.eyebrow')))
-      const title = updateNode('h2', 'ofm_updateprompt_title', `${t('updatePrompt.title')} · v${latest}`)
-      title.id = 'ofm-update-title'
-      const subtitle = updateNode('p', 'ofm_updateprompt_sub',
+      const heading = updateNode('div', 'wbd_updateprompt_heading')
+      heading.appendChild(updateNode('span', 'wbd_updateprompt_eyebrow', t('updatePrompt.eyebrow')))
+      const title = updateNode('h2', 'wbd_updateprompt_title', `${t('updatePrompt.title')} · v${latest}`)
+      title.id = 'wbd-update-title'
+      const subtitle = updateNode('p', 'wbd_updateprompt_sub',
         t('updatePrompt.subtitle').replace('{current}', current).replace('{latest}', latest))
-      subtitle.id = 'ofm-update-sub'
+      subtitle.id = 'wbd-update-sub'
       heading.appendChild(title)
       heading.appendChild(subtitle)
-      const close = updateNode('button', 'ofm_updateprompt_close', '✕')
+      const close = updateNode('button', 'wbd_updateprompt_close', '✕')
       close.type = 'button'
-      close.setAttribute('data-ofm-update-close', 'true')
+      close.setAttribute('data-wbd-update-close', 'true')
       close.setAttribute('aria-label', t('updatePrompt.close'))
       close.title = t('updatePrompt.close')
       head.appendChild(mark)
       head.appendChild(heading)
       head.appendChild(close)
 
-      const versions = updateNode('div', 'ofm_updateprompt_versions')
-      const currentTile = updateNode('div', 'ofm_updateprompt_version')
-      currentTile.appendChild(updateNode('span', 'ofm_updateprompt_vlabel', t('updatePrompt.current')))
-      currentTile.appendChild(updateNode('strong', 'ofm_updateprompt_vvalue', `v${current}`))
-      const arrow = updateNode('span', 'ofm_updateprompt_arrow', '→')
+      const versions = updateNode('div', 'wbd_updateprompt_versions')
+      const currentTile = updateNode('div', 'wbd_updateprompt_version')
+      currentTile.appendChild(updateNode('span', 'wbd_updateprompt_vlabel', t('updatePrompt.current')))
+      currentTile.appendChild(updateNode('strong', 'wbd_updateprompt_vvalue', `v${current}`))
+      const arrow = updateNode('span', 'wbd_updateprompt_arrow', '→')
       arrow.setAttribute('aria-hidden', 'true')
-      const latestTile = updateNode('div', 'ofm_updateprompt_version ofm_updateprompt_latest')
-      latestTile.appendChild(updateNode('span', 'ofm_updateprompt_vlabel', t('updatePrompt.latest')))
-      latestTile.appendChild(updateNode('strong', 'ofm_updateprompt_vvalue', `v${latest}`))
-      latestTile.appendChild(updateNode('span', 'ofm_updateprompt_newdot', 'NEW'))
+      const latestTile = updateNode('div', 'wbd_updateprompt_version wbd_updateprompt_latest')
+      latestTile.appendChild(updateNode('span', 'wbd_updateprompt_vlabel', t('updatePrompt.latest')))
+      latestTile.appendChild(updateNode('strong', 'wbd_updateprompt_vvalue', `v${latest}`))
+      latestTile.appendChild(updateNode('span', 'wbd_updateprompt_newdot', 'NEW'))
       versions.appendChild(currentTile)
       versions.appendChild(arrow)
       versions.appendChild(latestTile)
 
-      const body = updateNode('div', 'ofm_updateprompt_body')
-      const notesHead = updateNode('div', 'ofm_updateprompt_noteshead')
-      notesHead.appendChild(updateNode('h3', 'ofm_updateprompt_notes_title', t('updatePrompt.notesTitle')))
-      const notesMeta = updateNode('div', 'ofm_updateprompt_notesmeta')
-      notesMeta.appendChild(updateNode('span', 'ofm_updateprompt_source', t('updatePrompt.source')))
-      const release = updateNode('a', 'ofm_updateprompt_release', t('updatePrompt.release'))
+      const body = updateNode('div', 'wbd_updateprompt_body')
+      const notesHead = updateNode('div', 'wbd_updateprompt_noteshead')
+      notesHead.appendChild(updateNode('h3', 'wbd_updateprompt_notes_title', t('updatePrompt.notesTitle')))
+      const notesMeta = updateNode('div', 'wbd_updateprompt_notesmeta')
+      notesMeta.appendChild(updateNode('span', 'wbd_updateprompt_source', t('updatePrompt.source')))
+      const release = updateNode('a', 'wbd_updateprompt_release', t('updatePrompt.release'))
       release.href = releaseUrl(latest)
       release.target = '_blank'
       release.rel = 'noopener noreferrer'
       notesMeta.appendChild(release)
       notesHead.appendChild(notesMeta)
-      const notes = updateNode('div', 'ofm_updateprompt_notes ofm_newsbody')
+      const notes = updateNode('div', 'wbd_updateprompt_notes wbd_newsbody')
       const parsed = parseSafeHtml(data.notes)
       if (parsed.length > 0) for (const node of htmlToDom(parsed)) notes.appendChild(node)
-      else notes.appendChild(updateNode('p', 'ofm_updateprompt_empty', t('updatePrompt.notesEmpty')))
+      else notes.appendChild(updateNode('p', 'wbd_updateprompt_empty', t('updatePrompt.notesEmpty')))
       body.appendChild(notesHead)
       body.appendChild(notes)
 
-      const statusBox = updateNode('div', 'ofm_updateprompt_status')
+      const statusBox = updateNode('div', 'wbd_updateprompt_status')
       statusBox.hidden = true
-      const phaseText = updateNode('div', 'ofm_updateprompt_phase')
+      const phaseText = updateNode('div', 'wbd_updateprompt_phase')
       phaseText.setAttribute('role', 'status')
       phaseText.setAttribute('aria-live', 'polite')
-      const progress = updateNode('div', 'ofm_updateprompt_progress')
+      const progress = updateNode('div', 'wbd_updateprompt_progress')
       progress.hidden = true
       progress.setAttribute('role', 'progressbar')
       progress.setAttribute('aria-label', t('updatePrompt.applying'))
       progress.appendChild(document.createElement('i'))
-      const errorBox = updateNode('div', 'ofm_updateprompt_error')
+      const errorBox = updateNode('div', 'wbd_updateprompt_error')
       errorBox.hidden = true
       errorBox.setAttribute('role', 'alert')
       statusBox.appendChild(phaseText)
       statusBox.appendChild(progress)
       statusBox.appendChild(errorBox)
 
-      const foot = updateNode('div', 'ofm_updateprompt_foot')
-      const scope = updateNode('span', 'ofm_updateprompt_scope',
+      const foot = updateNode('div', 'wbd_updateprompt_foot')
+      const scope = updateNode('span', 'wbd_updateprompt_scope',
         t('updatePrompt.snoozeNote').replace('{latest}', latest))
-      const actions = updateNode('div', 'ofm_updateprompt_actions')
-      const later = updateNode('button', 'ofm_btn', t('updatePrompt.later'))
+      const actions = updateNode('div', 'wbd_updateprompt_actions')
+      const later = updateNode('button', 'wbd_btn', t('updatePrompt.later'))
       later.type = 'button'
-      later.setAttribute('data-ofm-update-action', 'later')
-      const never = updateNode('button', 'ofm_btn ghost', t('updatePrompt.never'))
+      later.setAttribute('data-wbd-update-action', 'later')
+      const never = updateNode('button', 'wbd_btn ghost', t('updatePrompt.never'))
       never.type = 'button'
       never.title = t('updatePrompt.neverHint')
-      never.setAttribute('data-ofm-update-action', 'never')
-      const apply = updateNode('button', 'ofm_btn primary', t('updatePrompt.apply'))
+      never.setAttribute('data-wbd-update-action', 'never')
+      const apply = updateNode('button', 'wbd_btn primary', t('updatePrompt.apply'))
       apply.type = 'button'
-      apply.setAttribute('data-ofm-update-action', 'apply')
+      apply.setAttribute('data-wbd-update-action', 'apply')
       apply.setAttribute('autofocus', '')
       actions.appendChild(later)
       actions.appendChild(never)
@@ -786,7 +786,7 @@
         if (completed) {
           apply.disabled = false
           apply.textContent = doneAction === 'refresh' ? t('updatePrompt.refresh') : t('updatePrompt.close')
-          apply.setAttribute('data-ofm-update-action', doneAction)
+          apply.setAttribute('data-wbd-update-action', doneAction)
           statusBox.hidden = false
           statusBox.setAttribute('data-state', 'success')
           progress.hidden = true
@@ -796,7 +796,7 @@
         }
         apply.disabled = false
         apply.textContent = errorText === '' ? t('updatePrompt.apply') : t('updatePrompt.retry')
-        apply.setAttribute('data-ofm-update-action', 'apply')
+        apply.setAttribute('data-wbd-update-action', 'apply')
         statusBox.removeAttribute('data-state')
         progress.hidden = true
         if (errorText === '') {
@@ -897,7 +897,7 @@
       later.addEventListener('click', () => { void promptAction('later') })
       never.addEventListener('click', () => { void promptAction('never') })
       apply.addEventListener('click', () => {
-        const action = apply.getAttribute('data-ofm-update-action')
+        const action = apply.getAttribute('data-wbd-update-action')
         if (action === 'refresh') {
           try { window.location.reload() } catch { dispose() }
           return
@@ -915,14 +915,14 @@
       try {
         const host = toastHost()
         const card = document.createElement('div')
-        card.className = 'ofm_toast' + (tone === undefined ? '' : ` ${tone}`)
+        card.className = 'wbd_toast' + (tone === undefined ? '' : ` ${tone}`)
         card.setAttribute('role', tone === 'urgent' || tone === 'warn' ? 'alert' : 'status')
         const head = document.createElement('div')
-        head.className = 'ofm_toasttitle'
+        head.className = 'wbd_toasttitle'
         head.appendChild(document.createTextNode(title ?? ''))
         const close = document.createElement('button')
         close.type = 'button'
-        close.className = 'ofm_toastclose'
+        close.className = 'wbd_toastclose'
         // No locale lookup in here on purpose: showToast also runs from the
         // push subscription before any `t` binding is in scope, and a throw
         // inside this try/catch would silently swallow the whole toast.
@@ -934,22 +934,22 @@
         card.appendChild(head)
         if (body !== undefined && body !== '') {
           const area = document.createElement('div')
-          area.className = 'ofm_toastbody'
+          area.className = 'wbd_toastbody'
           area.textContent = String(body)
           card.appendChild(area)
         } else if (html !== undefined) {
           const area = document.createElement('div')
-          area.className = 'ofm_toastbody'
+          area.className = 'wbd_toastbody'
           for (const node of htmlToDom(parseSafeHtml(html))) area.appendChild(node)
           card.appendChild(area)
         }
         if (actions.length > 0) {
           const row = document.createElement('div')
-          row.className = 'ofm_toastactions'
+          row.className = 'wbd_toastactions'
           for (const action of actions) {
             const btn = document.createElement('button')
             btn.type = 'button'
-            btn.className = 'ofm_btn'
+            btn.className = 'wbd_btn'
             btn.textContent = action.label
             let pending = false
             btn.addEventListener('click', async () => {
@@ -994,25 +994,25 @@
       try {
         clearUrgentModal?.()
         const scrim = document.createElement('div')
-        scrim.className = 'ofm_scrim'
-        scrim.setAttribute('data-ofm-urgent', 'true')
+        scrim.className = 'wbd_scrim'
+        scrim.setAttribute('data-wbd-urgent', 'true')
         const modal = document.createElement('div')
-        modal.className = 'ofm_modal'
+        modal.className = 'wbd_modal'
         modal.setAttribute('role', 'alertdialog')
         modal.setAttribute('aria-modal', 'true')
         const head = document.createElement('div')
-        head.className = 'ofm_modalhead'
-        head.id = 'ofm-urgent-title'
+        head.className = 'wbd_modalhead'
+        head.id = 'wbd-urgent-title'
         head.textContent = title ?? ''
         modal.setAttribute('aria-labelledby', head.id)
         const body = document.createElement('div')
-        body.className = 'ofm_modalbody'
+        body.className = 'wbd_modalbody'
         for (const node of htmlToDom(parseSafeHtml(html ?? ''))) body.appendChild(node)
         const foot = document.createElement('div')
-        foot.className = 'ofm_modalfoot'
+        foot.className = 'wbd_modalfoot'
         const ok = document.createElement('button')
         ok.type = 'button'
-        ok.className = 'ofm_btn primary'
+        ok.className = 'wbd_btn primary'
         ok.textContent = confirmLabel ?? 'OK'
         let pending = false
         ok.addEventListener('click', async () => {
@@ -1042,7 +1042,7 @@
         // 倒计时提示行：告诉用户这不是坏的按钮，是刻意的三秒。
         let hint = remaining > 0 ? document.createElement('span') : undefined
         if (hint !== undefined) {
-          hint.className = 'ofm_holdhint'
+          hint.className = 'wbd_holdhint'
           hint.setAttribute('aria-live', 'polite')
           foot.appendChild(hint)
         }

@@ -96,7 +96,7 @@ export { fromOpenAiMessages } from './src/core.js'
 import { buildStats } from './src/core.js'
 export { buildStats }
 
-export const name = 'our-free-model'
+export const name = 'wb-deepseek'
 
 /** The installed package directory — the self-updater and hot reload operate here. */
 const PKG_URL = new URL('./', import.meta.url)
@@ -145,14 +145,16 @@ export async function loadChannelPack({
  * The picker is built from `ctx.llm.listProviders()`, so withdrawing a route
  * here removes its group from the picker without deleting the provider
  * implementation or its credentials. Only the two account-backed Tencent
- * channels remain: CodeBuddy (`buddy`) and WorkBuddy (`workbuddy`). The free
+ * channels remain: CodeBuddy (`wb-buddy`) and WorkBuddy (`wb-workbuddy`). The free
  * lanes, the built-in DeepSeek account route, and every other absorbed channel
- * stay out of the picker.
+ * stay out of the picker. When the original Our Free Model plugin is running
+ * beside us, its own route is present; in that case its directory is passed
+ * through untouched so both plugins remain usable in the picker.
  */
-export const PICKER_PROVIDER_IDS = Object.freeze(['buddy', 'workbuddy'])
+export const PICKER_PROVIDER_IDS = Object.freeze(['wb-buddy', 'wb-workbuddy'])
 
 /** Symbol marking our own wrapper so repeated hot reloads never stack filters. */
-const PICKER_FILTER = Symbol.for('dsh-our-free-model.picker-provider-filter')
+const PICKER_FILTER = Symbol.for('dsh-wb-deepseek.picker-provider-filter')
 
 /**
  * Restrict the provider directory returned to catalog-driven pickers.
@@ -175,7 +177,9 @@ export function installPickerProviderFilter(llm, allowedIds = PICKER_PROVIDER_ID
   const base = previous[PICKER_FILTER] ?? previous
   const filtered = function (...args) {
     const providers = Reflect.apply(base, this, args)
-    return Array.isArray(providers) ? providers.filter(provider => allowed.has(provider?.id)) : providers
+    if (!Array.isArray(providers)) return providers
+    if (providers.some(provider => provider?.id === 'our-free-model')) return providers
+    return providers.filter(provider => allowed.has(provider?.id))
   }
   Object.defineProperty(filtered, PICKER_FILTER, { value: base })
   try {
@@ -282,15 +286,15 @@ export function apply(ctx, config) {
   // up must clear the warning without a restart.
   const bunAvailable = () => findBunExecutable() !== undefined
   if (!bunAvailable()) {
-    logger.warn?.('our-free-model: 未检测到本机 Bun —— OpenCode 免费车道无法推理。请安装 Bun（https://bun.sh 或 npm i -g bun）后重启，或把可执行文件路径写入 OUR_FREE_MODEL_BUN。(Bun not found: the OpenCode free lane cannot run inference)')
+    logger.warn?.('wb-deepseek: 未检测到本机 Bun —— OpenCode 免费车道无法推理。请安装 Bun（https://bun.sh 或 npm i -g bun）后重启，或把可执行文件路径写入 OUR_FREE_MODEL_BUN。(Bun not found: the OpenCode free lane cannot run inference)')
   }
 
   // A hot reload re-enters apply with fresh stores; the generation counter lives
   // on globalThis so the new instance knows it replaced a predecessor, and does
   // the post-swap bookkeeping itself (the old closure must not touch stores
   // after its own dispose — that would race the new instance's writes).
-  const generation = (globalThis[Symbol.for('our-free-model.generation')] ?? 0) + 1
-  globalThis[Symbol.for('our-free-model.generation')] = generation
+  const generation = (globalThis[Symbol.for('wb-deepseek.generation')] ?? 0) + 1
+  globalThis[Symbol.for('wb-deepseek.generation')] = generation
 
   const stores = createRuntimeStores({ dataDir, logger })
   // The candidate's own options, resolved off the boot path for `auto`: the
@@ -305,12 +309,12 @@ export function apply(ctx, config) {
   const { settings, stats, availability } = stores
   const previousInstalledVersion = String(settings.get().installedVersion ?? '')
   const releaseEacSettings = setEacSettingsReader(() => settings.get())
-  ctx.effect(() => () => releaseEacSettings(), 'our-free-model: EAC settings')
+  ctx.effect(() => () => releaseEacSettings(), 'wb-deepseek: EAC settings')
 
   // Manual and package-manager installs bypass the in-app upgrade callback.
   // Reconcile with this module's version, including ordinary hot reloads, but
   // let a pending self-upgrade record success only after its transaction commits.
-  const pendingUpgrade = globalThis[Symbol.for('our-free-model.pending-upgrade')]
+  const pendingUpgrade = globalThis[Symbol.for('wb-deepseek.pending-upgrade')]
   if (packageVersion !== '' && pendingUpgrade?.version !== packageVersion
     && settings.get().installedVersion !== packageVersion) {
     settings.update({ installedVersion: packageVersion })
@@ -535,7 +539,7 @@ export function apply(ctx, config) {
     },
   }
   const releaseEacAccess = setEacAccessReader(() => eacAuth.status())
-  ctx.effect(() => () => releaseEacAccess(), 'our-free-model: EAC star gate')
+  ctx.effect(() => () => releaseEacAccess(), 'wb-deepseek: EAC star gate')
 
   // ── push channel ────────────────────────────────────────────────────────────
   const push = createPushHub({ logger })
@@ -556,7 +560,7 @@ export function apply(ctx, config) {
     log: message => logger.info?.(message),
   })
   releaseAnnouncements.load()
-  ctx.effect(() => () => releaseAnnouncements.dispose(), 'our-free-model: release announcements')
+  ctx.effect(() => () => releaseAnnouncements.dispose(), 'wb-deepseek: release announcements')
   if (!managed && packageVersion !== '' && previousInstalledVersion !== ''
     && compareVersions(packageVersion, previousInstalledVersion) > 0) {
     releaseAnnouncements.noteUpdate(packageVersion)
@@ -697,7 +701,7 @@ export function apply(ctx, config) {
   } catch {
     // A broken private sidecar must not disable the anonymous model lane.
     subscriptions = undefined
-    logger.warn?.('our-free-model: private subscription storage is unavailable')
+    logger.warn?.('wb-deepseek: private subscription storage is unavailable')
   }
   let nativeModels
   let publishedTraeScan
@@ -794,14 +798,14 @@ export function apply(ctx, config) {
       },
     })
     await nativeModels.refresh()
-  }).catch(error => logger.warn?.(`our-free-model: isolated native candidate unavailable (${error.code ?? 'CANDIDATE_FAILED'})`))
+  }).catch(error => logger.warn?.(`wb-deepseek: isolated native candidate unavailable (${error.code ?? 'CANDIDATE_FAILED'})`))
   extensionHookRuntime = extensions
   const accountChannelRuntime = createAccountChannelBridge(ctx.llm, () => {
     if (!disposed) modelRuntime.syncAggregateCatalog()
   }, () => {
     // accountPool belongs to the optional channel-pack fiber. This fiber only
     // declares `llm`, so Cordis requires an opportunistic service lookup.
-    const pool = typeof ctx.get === 'function' ? ctx.get('accountPool') : undefined
+  const pool = typeof ctx.get === 'function' ? ctx.get('wbDeepSeekAccountPool') : undefined
     return pool?.listAllAccounts?.() ?? []
   })
   const localGateway = createLocalGateway({
@@ -825,7 +829,7 @@ export function apply(ctx, config) {
     attributionUserAgent: 'deepseek-harness',
     resolveImage: imageResolver(ctx, logger),
     sealedCredential: sealedCredentialOf,
-    onSealedUnavailable: () => logger.warn?.('our-free-model: the sealed lane is not available in this composition (no recognized host profile); its models stay hidden'),
+    onSealedUnavailable: () => logger.warn?.('wb-deepseek: the sealed lane is not available in this composition (no recognized host profile); its models stay hidden'),
     onTopology: () => emitTopology(),
   })
   const { state, adapter, refreshCatalog, refreshAvailability, watchEgress, fetchListing, publicModelRows, syncAggregateCatalog, clearLaneBreaker, laneGate } = modelRuntime
@@ -843,16 +847,16 @@ export function apply(ctx, config) {
     listedModelRows: () => visibleModelRows(publicModelRows(), eacAuth.cached(), state().catalog),
     openAiModelRows: () => visibleModelRows(openAiMediaRows(publicModelRows(), state(), eacModels), eacAuth.cached(), state().catalog),
   }
-  ctx.effect(() => () => accountChannelRuntime.dispose(), 'our-free-model: account channel bridge')
+  ctx.effect(() => () => accountChannelRuntime.dispose(), 'wb-deepseek: account channel bridge')
   ctx.on?.('llm/adapters-updated', () => {
-    void accountChannelRuntime.refresh().catch(error => logger.warn?.(`our-free-model: account catalog unavailable (${error?.message ?? error})`))
-    void refreshNativeModelsForTraePreference().catch(error => logger.warn?.(`our-free-model: native TRAE model catalog refresh failed (${error.code ?? 'CATALOG_FAILED'})`))
+    void accountChannelRuntime.refresh().catch(error => logger.warn?.(`wb-deepseek: account catalog unavailable (${error?.message ?? error})`))
+    void refreshNativeModelsForTraePreference().catch(error => logger.warn?.(`wb-deepseek: native TRAE model catalog refresh failed (${error.code ?? 'CATALOG_FAILED'})`))
   })
 
   // DSH pi-ai supplies a per-request Headers object. Older hosts without
   // this event still accept an explicit session from a gateway client.
   const gatewayPort = chanGatewayPort(process.env)
-  const configuredPort = process.env.DSH_OPENAI_GATEWAY_PORT?.trim()
+  const configuredPort = process.env.WB_DEEPSEEK_GATEWAY_PORT?.trim()
   if (chanGatewayEnabled(process.env) && (!configuredPort || configuredPort === String(gatewayPort))) {
     const attachSessionHeader = createSessionHeaderAttacher({ gatewayPort })
     ctx.on?.('llm-pi-ai/request-headers', (request, headers, next) => {
@@ -862,38 +866,15 @@ export function apply(ctx, config) {
   }
 
   // ── registration ────────────────────────────────────────────────────────────
-  // Keep the conversation picker limited to CodeBuddy and WorkBuddy. Installed
-  // before the adapter registrations below so their topology notification also
-  // refreshes clients with the filtered directory.
-  ctx.effect(() => installPickerProviderFilter(ctx.llm), 'our-free-model: picker provider allowlist')
-  const routes = () => Object.keys(state().membership)
-  const registration = ctx.llm.registerAdapter([ROUTE_MAIN, ROUTE_REGION], adapter)
-  ctx.llm.registerConfigurableProviders?.([
-    { provider: ROUTE_MAIN, displayName: ROUTE_LABELS[ROUTE_MAIN], settingsNs: ctx.fiber?.entry?.options?.id ?? name, settingsPath: [] },
-  ])
-
-  // Advertise a probe endpoint for the in-app "detect models" button. It offers
-  // what the picker itself advertises — a model the gateway refuses to route at
-  // all must not be addable to a profile just because it still appears in the
-  // upstream listing. Automatic availability probing is disabled by owner
-  // policy, so discovery refreshes the listing only.
-  ctx.llm.registerModelDiscovery?.(ctx.fiber?.entry?.options?.id ?? name, async () => {
-    await refreshCatalog({ probe: false, force: true })
-    const advertised = new Set(Object.values(state().membership).flat())
-    return modelRuntime.catalog
-      .filter(entry => advertised.has(entry.id))
-      .map(entry => ({
-        id: entry.id,
-        name: entry.name,
-        contextWindow: entry.contextWindow,
-        maxTokens: entry.maxOutput,
-        ...modelFeatures(entry), maxOutput: entry.maxOutput,
-        inputModalities: entry.inputModalities ?? (entry.vision ? ['text', 'image'] : ['text']),
-      }))
-  })
+  // This build no longer registers Wb-DeepSeek's own standalone free-model
+  // routes. The only model providers it contributes are the account-backed
+  // wb-buddy and wb-workbuddy adapters mounted by vendor/channel-pack.
+  // System providers (deepseek-account / deepseek-official) and any other
+  // installed plugin's providers are deliberately left untouched and visible.
+  const registration = Object.assign(() => {}, { replace() {} })
 
   ctx.on?.('loader/volatile-update', () => {
-    registration.replace(routes())
+    registration.replace()
   })
 
   /**
@@ -923,7 +904,7 @@ export function apply(ctx, config) {
       }
     }
     logger.warn?.(
-      `our-free-model: egress changed but the new exit never answered; leaving verdicts alone`
+      `wb-deepseek: egress changed but the new exit never answered; leaving verdicts alone`
       + (lastError ? ` (${lastError?.message ?? lastError})` : ''),
     )
   }
@@ -968,7 +949,7 @@ export function apply(ctx, config) {
     // routable bind would spend this machine's free lane on the whole subnet.
     if (!isLoopbackHost(desired.host || '127.0.0.1')) {
       forwardError = 'the forward listener binds a loopback address only'
-      logger.warn?.(`our-free-model: forward listener not started (${forwardError})`)
+      logger.warn?.(`wb-deepseek: forward listener not started (${forwardError})`)
       return
     }
     try {
@@ -984,19 +965,19 @@ export function apply(ctx, config) {
         // a disabled optimization until the next restart.
         optimize: () => optimizeConfig(settings.get().localOptimize),
         handleRequest: async (req, res) => pluginStudio ? pluginStudio.handleAgentRequest(req, res) : false,
-        log: message => logger.warn?.(`our-free-model forward: ${message}`),
-        onTrace: event => logger.info?.(`our-free-model request: ${JSON.stringify(event)}`),
+        log: message => logger.warn?.(`wb-deepseek forward: ${message}`),
+        onTrace: event => logger.info?.(`wb-deepseek request: ${JSON.stringify(event)}`),
       })
       forwardError = ''
       // Keep the requested configuration; the bound port belongs to runtime state.
       forwardNotice = forward.fellBack === true && forward.bindError !== null
         ? `port ${forward.requestedPort} is not available on this machine (${forward.bindError.code}); the listener is on port ${forward.port} instead`
         : ''
-      if (forwardNotice !== '') logger.warn?.(`our-free-model forward: ${forwardNotice}`)
-      void pluginStudio?.restoreAgentBindings?.().catch(error => logger.warn?.(`our-free-model: Local Studio agent bindings unavailable (${error?.code ?? 'NOT_READY'})`))
+      if (forwardNotice !== '') logger.warn?.(`wb-deepseek forward: ${forwardNotice}`)
+      void pluginStudio?.restoreAgentBindings?.().catch(error => logger.warn?.(`wb-deepseek: Local Studio agent bindings unavailable (${error?.code ?? 'NOT_READY'})`))
     } catch (error) {
       forwardError = String(error?.message ?? error)
-      logger.warn?.(`our-free-model: forward listener could not start (${forwardError})`)
+      logger.warn?.(`wb-deepseek: forward listener could not start (${forwardError})`)
     }
   }
 
@@ -1075,7 +1056,7 @@ export function apply(ctx, config) {
     }
     if (port !== 0 && port === forward.port) {
       relayError = 'the LAN relay needs a port of its own'
-      logger.warn?.(`our-free-model: LAN relay not started (${relayError})`)
+      logger.warn?.(`wb-deepseek: LAN relay not started (${relayError})`)
       return
     }
     try {
@@ -1092,8 +1073,8 @@ export function apply(ctx, config) {
             targetPort: forward?.port ?? 0,
           }
         },
-        log: message => logger.warn?.(`our-free-model lan relay: ${message}`),
-        onTrace: event => logger.info?.(`our-free-model request: ${JSON.stringify(event)}`),
+        log: message => logger.warn?.(`wb-deepseek lan relay: ${message}`),
+        onTrace: event => logger.info?.(`wb-deepseek request: ${JSON.stringify(event)}`),
       })
       relayError = ''
       // The port that was actually bound goes back into the settings, so the
@@ -1105,7 +1086,7 @@ export function apply(ctx, config) {
       settings.flush()
     } catch (error) {
       relayError = String(error?.message ?? error)
-      logger.warn?.(`our-free-model: LAN relay could not start (${relayError})`)
+      logger.warn?.(`wb-deepseek: LAN relay could not start (${relayError})`)
     }
   }
 
@@ -1168,7 +1149,7 @@ export function apply(ctx, config) {
     if (!wanted) { chanRelayError = ''; return }
     if (port !== 0 && target.port === port) {
       chanRelayError = 'the relay needs a port of its own (the gateway listens on ' + target.port + ')'
-      logger.warn?.(`our-free-model: channel gateway relay not started (${chanRelayError})`)
+      logger.warn?.(`wb-deepseek: channel gateway relay not started (${chanRelayError})`)
       return
     }
     try {
@@ -1186,7 +1167,7 @@ export function apply(ctx, config) {
             gatewayKey: targetNow.credential?.key ?? '',
           }
         },
-        log: message => logger.warn?.(`our-free-model channel relay: ${message}`),
+        log: message => logger.warn?.(`wb-deepseek channel relay: ${message}`),
       })
       chanRelayError = ''
       // The bound port goes back into the settings, so the page shows the
@@ -1196,7 +1177,7 @@ export function apply(ctx, config) {
       settings.flush()
     } catch (error) {
       chanRelayError = String(error?.message ?? error)
-      logger.warn?.(`our-free-model: channel gateway relay could not start (${chanRelayError})`)
+      logger.warn?.(`wb-deepseek: channel gateway relay could not start (${chanRelayError})`)
     }
   }
 
@@ -1245,7 +1226,7 @@ export function apply(ctx, config) {
     const run = fetchListing()
       .then(() => {})
       .catch(error => {
-        logger.debug?.(`our-free-model: gateway latency reading failed (${error?.message ?? error})`)
+        logger.debug?.(`wb-deepseek: gateway latency reading failed (${error?.message ?? error})`)
       })
     latencyMeasureInFlight = run
     try { await run } finally { if (latencyMeasureInFlight === run) latencyMeasureInFlight = null }
@@ -1300,7 +1281,7 @@ export function apply(ctx, config) {
       setFreeLaneProxies(effective)
       setFreeLaneMaxTries(lane.maxTries)
     } catch (error) {
-      logger.warn?.(`our-free-model: an OpenCode lane exit address is invalid (${error?.message ?? error}); the lane keeps its current exits`)
+      logger.warn?.(`wb-deepseek: an OpenCode lane exit address is invalid (${error?.message ?? error}); the lane keeps its current exits`)
       try { setFreeLaneProxies([]) } catch { /* nothing left to clear */ }
     }
   }
@@ -1330,7 +1311,7 @@ export function apply(ctx, config) {
     }
     if (url === '') {
       outletError = 'the outlet needs a subscription or proxy URL'
-      logger.warn?.(`our-free-model: egress outlet not started (${outletError})`)
+      logger.warn?.(`wb-deepseek: egress outlet not started (${outletError})`)
       return
     }
     try {
@@ -1345,20 +1326,20 @@ export function apply(ctx, config) {
           }
         },
         dataDir,
-        log: message => logger.info?.(`our-free-model egress: ${message}`),
+        log: message => logger.info?.(`wb-deepseek egress: ${message}`),
         onDead: scheduleOutletRestart,
       })
       outletFingerprint = fingerprint
       outletError = ''
       outletUpSince = Date.now()
-      logger.info?.(`our-free-model: egress outlet up (${outletLabel(url)} via ${mode})`)
+      logger.info?.(`wb-deepseek: egress outlet up (${outletLabel(url)} via ${mode})`)
       // Same as the close path: the exit IP, its country and the region-gated
       // verdicts all moved with the outlet, so settle them now instead of at the
       // next periodic watch.
       void settleOutletWatch()
     } catch (error) {
       outletError = String(error?.message ?? error)
-      logger.warn?.(`our-free-model: egress outlet could not start (${outletError})`)
+      logger.warn?.(`wb-deepseek: egress outlet could not start (${outletError})`)
     }
   }
 
@@ -1377,7 +1358,7 @@ export function apply(ctx, config) {
     if (Date.now() - outletUpSince >= OUTLET_STABLE_MS) outletRestartAttempts = 0
     const delay = Math.min(15_000 * 2 ** outletRestartAttempts, 600_000)
     outletRestartAttempts += 1
-    logger.warn?.(`our-free-model: egress outlet went down; restarting in ${Math.round(delay / 1000)}s (attempt ${outletRestartAttempts})`)
+    logger.warn?.(`wb-deepseek: egress outlet went down; restarting in ${Math.round(delay / 1000)}s (attempt ${outletRestartAttempts})`)
     outletRestartTimer = setTimeout(() => {
       outletRestartTimer = null
       void syncEgress().catch(() => {})
@@ -1407,7 +1388,7 @@ export function apply(ctx, config) {
     if (managed) throw httpError(409, MANAGED_MESSAGE)
     if (isReloading()) throw new Error('a reload is already in progress')
     if (updater.status().restartRequired) throw new Error('the installed version is ready; restart the host before applying another update')
-    const pendingKey = Symbol.for('our-free-model.pending-upgrade')
+    const pendingKey = Symbol.for('wb-deepseek.pending-upgrade')
     let pending
     let resumeEngine
     try {
@@ -1431,7 +1412,7 @@ export function apply(ctx, config) {
       }
       // Notification uses the successor's stores and hub. The predecessor's
       // effects have already been disposed by the swap.
-      try { pending?.notify?.() } catch (error) { logger.warn?.(`our-free-model: upgrade notification failed (${error?.message ?? error})`) }
+      try { pending?.notify?.() } catch (error) { logger.warn?.(`wb-deepseek: upgrade notification failed (${error?.message ?? error})`) }
       if (result.restartRequired === true) {
         settings.update({ installedVersion: result.version })
         settings.flush()
@@ -1443,7 +1424,7 @@ export function apply(ctx, config) {
       if (resumeEngine && !disposed) {
         void resumeEngine({ restart: !updater.status().recoveryRequired })
           .then(status => status?.state === 'ready' ? magpieModels.refresh() : undefined)
-          .catch(error => logger.warn?.(`our-free-model: workbench restart after upgrade failed (${error?.message ?? error})`))
+          .catch(error => logger.warn?.(`wb-deepseek: workbench restart after upgrade failed (${error?.message ?? error})`))
       }
     }
   }
@@ -1458,7 +1439,7 @@ export function apply(ctx, config) {
     if (!managed && settings.get().autoReloadWatch === true && !safeReload) {
       settings.update({ autoReloadWatch: false })
       settings.flush()
-      logger.warn?.('our-free-model: disabled automatic hot reload because this host does not expose a safe package-module cache')
+      logger.warn?.('wb-deepseek: disabled automatic hot reload because this host does not expose a safe package-module cache')
     }
     const wanted = !managed && settings.get().autoReloadWatch === true && safeReload
     if (wanted && watcher === undefined) {
@@ -1467,8 +1448,8 @@ export function apply(ctx, config) {
         onChange: () => {
           const status = updater.status()
           if (isReloading() || status.applying || status.recoveryRequired) return
-          logger.info?.('our-free-model: watched files changed; hot-reloading')
-          void reloadFromDisk().catch(error => logger.warn?.(`our-free-model: hot reload failed (${error?.message ?? error})`))
+          logger.info?.('wb-deepseek: watched files changed; hot-reloading')
+          void reloadFromDisk().catch(error => logger.warn?.(`wb-deepseek: hot reload failed (${error?.message ?? error})`))
         },
       })
     } else if (!wanted && watcher !== undefined) {
@@ -1504,7 +1485,7 @@ export function apply(ctx, config) {
     scoped.effect(() => {
       admittedConnection = typeof scoped.get === 'function' ? scoped.get('connection') : undefined
       return () => { admittedConnection = undefined }
-    }, 'our-free-model: connection trust')
+    }, 'wb-deepseek: connection trust')
   })
   const fenceConnection = connectionAdmissionView(() => admittedConnection ?? optional('connection'))
   // ── the absorbed free-channel pack ──────────────────────────────────────────
@@ -1528,7 +1509,7 @@ export function apply(ctx, config) {
   let channelPack = { state: 'pending', error: '' }
   ctx.inject(['credentials', 'commands', 'llm'], scoped => {
     let stopped = false
-    scoped.effect(() => () => { stopped = true }, 'our-free-model: channel pack')
+    scoped.effect(() => () => { stopped = true }, 'wb-deepseek: channel pack')
     // Dynamic import: the pack's own imports (the kernel's llm and credential
     // modules) are host-provided, and a composition that lacks them must still
     // load this plugin's free lane. `pack.js` is the bundled form of the
@@ -1543,19 +1524,19 @@ export function apply(ctx, config) {
         outlet: { active: egressActive, fetch: egressFetch },
       })
       channelPack = { state: 'ready', error: '' }
-      void accountChannelRuntime.refresh().catch(error => logger.warn?.(`our-free-model: account catalog unavailable (${error?.message ?? error})`))
-      logger.info?.('our-free-model: free-channel pack mounted (13 account providers)')
+      void accountChannelRuntime.refresh().catch(error => logger.warn?.(`wb-deepseek: account catalog unavailable (${error?.message ?? error})`))
+      logger.info?.('wb-deepseek: free-channel pack mounted (13 account providers)')
     }).catch(error => {
       if (stopped) return
       channelPack = { state: 'failed', error: String(error?.message ?? error).slice(0, 300) }
-      logger.error?.(`our-free-model: free-channel pack unavailable (${channelPack.error})`)
+      logger.error?.(`wb-deepseek: free-channel pack unavailable (${channelPack.error})`)
     })
   })
 
   const logAdmissionRejection = surface => ({ status, source, reason }) => {
     // Fixed fields only: headers, request URLs and admission errors may contain
     // credentials. JSON API and SSE must report the same admission boundary.
-    logger.warn?.(`our-free-model: ${surface} admission rejected status=${status} source=${source} reason=${reason}`)
+    logger.warn?.(`wb-deepseek: ${surface} admission rejected status=${status} source=${source} reason=${reason}`)
   }
   const api = createApiRoutes({
     settings, stats, availability, catalog: () => modelRuntime.catalog, state,
@@ -1935,8 +1916,8 @@ export function apply(ctx, config) {
       reloadNoticeSeen: settings.get().reloadNoticeSeen ?? 0,
       dataDir,
       autoReloadWatch: settings.get().autoReloadWatch === true,
-      lastReload: globalThis[Symbol.for('our-free-model.last-reload')] ?? undefined,
-      purgeSample: globalThis[Symbol.for('our-free-model.purge-sample')] ?? undefined,
+      lastReload: globalThis[Symbol.for('wb-deepseek.last-reload')] ?? undefined,
+      purgeSample: globalThis[Symbol.for('wb-deepseek.purge-sample')] ?? undefined,
     }),
     announcements: {
       view: feedView,
@@ -2000,11 +1981,11 @@ export function apply(ctx, config) {
   // server was busy serving it.
   ctx.inject(['webServer'], scoped => {
     const server = scoped.webServer
-    scoped.effect(() => server.register({ kind: 'prefix', path: '/api/our-free-model', auth: 'required', handler: api }), 'our-free-model: api routes')
+    scoped.effect(() => server.register({ kind: 'prefix', path: '/api/wb-deepseek', auth: 'required', handler: api }), 'wb-deepseek: api routes')
     // The events stream is an exact route: exact dispatch outranks the prefix, so
     // the hub's handler owns the socket while every other path still lands on the
     // JSON API.
-    scoped.effect(() => server.register({ kind: 'exact', path: '/api/our-free-model/events', auth: 'required', handler: eventsRoute }), 'our-free-model: events stream')
+    scoped.effect(() => server.register({ kind: 'exact', path: '/api/wb-deepseek/events', auth: 'required', handler: eventsRoute }), 'wb-deepseek: events stream')
     // The Hub belongs to this plugin generation. A webServer rebind only
     // remounts the routes and must never open a second store or gateway.
     if (!pluginStudio && !disposed) {
@@ -2027,7 +2008,7 @@ export function apply(ctx, config) {
         version: packageVersion,
       })
     }
-    logger.info?.('our-free-model: settings API mounted at /api/our-free-model')
+    logger.info?.('wb-deepseek: settings API mounted at /api/wb-deepseek')
   })
 
   /** Adopt one request as a live push stream, after the trust fence. */
@@ -2064,22 +2045,22 @@ export function apply(ctx, config) {
     stores.dispose()
     return Promise.all([closing, optionalWorkbench.close(), extensionsClosing, nativeClosing, studioClosing, marketClosing])
       .finally(() => localGateway.close())
-  }, 'our-free-model: stores')
+  }, 'wb-deepseek: stores')
 
   ctx.effect(() => {
     if (!optionalWorkbench && settings.get().magpieEnabled === true) {
       void magpieEngine.start().then(() => magpieModels.refresh()).catch(() => {
-        logger.warn?.('our-free-model: model workspace could not resume')
+        logger.warn?.('wb-deepseek: model workspace could not resume')
       })
       // The engine connects Claude through the locally installed Claude Code
       // CLI; its own downloader cannot reach the release host from every
       // network, so a pre-installed CLI is the practical requirement. Warn at
       // boot — the user's first failed connect is too late to learn it.
       if (findAgentCli('claude') === undefined) {
-        logger.warn?.('our-free-model: 未检测到 Claude Code CLI —— 在模型工作台连接 Claude 前请先安装（npm i -g @anthropic-ai/claude-code）。(Claude Code CLI not found; install it before connecting Claude in the model workspace)')
+        logger.warn?.('wb-deepseek: 未检测到 Claude Code CLI —— 在模型工作台连接 Claude 前请先安装（npm i -g @anthropic-ai/claude-code）。(Claude Code CLI not found; install it before connecting Claude in the model workspace)')
       }
     }
-  }, 'our-free-model: model workspace')
+  }, 'wb-deepseek: model workspace')
 
   ctx.effect(() => {
     // The extension mount: start every installed, enabled extension (its
@@ -2087,7 +2068,7 @@ export function apply(ctx, config) {
     // warm the marketplace cache in the background — a cold registry only
     // means an empty Discover tab, never a blocked lane.
     void (nativeCandidateReady ?? extensionsReady).catch(error => {
-      logger.warn?.(`our-free-model: extension mount failed (${error?.message ?? error})`)
+      logger.warn?.(`wb-deepseek: extension mount failed (${error?.message ?? error})`)
     })
     void extensions.refreshRegistry().catch(() => {})
     // The marketplace index refreshes on its own cadence too: an update that
@@ -2103,16 +2084,16 @@ export function apply(ctx, config) {
     }, 6 * 60 * 60 * 1000)
     registryTimer.unref?.()
     return () => clearInterval(registryTimer)
-  }, 'our-free-model: extensions')
+  }, 'wb-deepseek: extensions')
 
   ctx.effect(() => () => {
     void forward?.close().catch(() => {})
     void relay?.close().catch(() => {})
     void chanRelay?.close().catch(() => {})
     void outletRelay?.close().catch(() => {})
-  }, 'our-free-model: forward listener')
+  }, 'wb-deepseek: forward listener')
 
-  ctx.effect(() => () => { registration() }, 'our-free-model: adapter routes')
+  ctx.effect(() => () => { registration() }, 'wb-deepseek: adapter routes')
 
   ctx.effect(() => () => {
     disposed = true
@@ -2123,7 +2104,7 @@ export function apply(ctx, config) {
     modelRuntime.dispose()
     push.dispose()
     watcher?.()
-  }, 'our-free-model: push + watcher')
+  }, 'wb-deepseek: push + watcher')
 
   ctx.effect(() => {
     void (async () => {
@@ -2154,14 +2135,14 @@ export function apply(ctx, config) {
       try {
         await refreshCatalog({ probe: false, force: true })
       } catch (error) {
-        logger.warn?.(`our-free-model: startup refresh failed (${error?.message ?? error})`)
+        logger.warn?.(`wb-deepseek: startup refresh failed (${error?.message ?? error})`)
       }
       if (disposed) return
       syncWatcher()
       emitTopology()
       push.emit('hello', helloPayload())
-    })().catch(error => logger.warn?.(`our-free-model: startup refresh failed (${error?.message ?? error})`))
-  }, 'our-free-model: boot refresh')
+    })().catch(error => logger.warn?.(`wb-deepseek: startup refresh failed (${error?.message ?? error})`))
+  }, 'wb-deepseek: boot refresh')
 
   /**
    * Run one task every `ms` for as long as this generation lives.
@@ -2189,7 +2170,7 @@ export function apply(ctx, config) {
       handle.unref?.()
     }, period())
     handle.unref?.()
-    ctx.effect(() => () => clearTimeout(handle), 'our-free-model: interval')
+    ctx.effect(() => () => clearTimeout(handle), 'wb-deepseek: interval')
   }
 
   // Automatic availability probing is disabled by owner policy. This loop only
@@ -2202,7 +2183,7 @@ export function apply(ctx, config) {
       // throttleListing: the periodic round may keep the cached roster when it
       // just refreshed — the upstream listing is read at most once per window.
       await refreshCatalog({ probe: false, throttleListing: true })
-    })().catch(error => logger.warn?.(`our-free-model: periodic refresh failed (${error?.message ?? error})`))
+    })().catch(error => logger.warn?.(`wb-deepseek: periodic refresh failed (${error?.message ?? error})`))
   }, () => positiveOr(settings.get().probeIntervalMinutes, 15, 1) * 60_000)
   // A failing egress watch means the network is down, which is worth one line —
   // and only the first of a streak, or a dead link would write every two minutes
@@ -2217,7 +2198,7 @@ export function apply(ctx, config) {
         void readOutletStatus().catch(() => {})
       })
       .catch(error => {
-        if (!egressWarned) logger.warn?.(`our-free-model: egress watch failed (${error?.message ?? error})`)
+        if (!egressWarned) logger.warn?.(`wb-deepseek: egress watch failed (${error?.message ?? error})`)
         egressWarned = true
       })
   }, 120_000)
@@ -2248,7 +2229,7 @@ export function apply(ctx, config) {
   ctx.effect(() => {
     syncAutomaticUpdateCheck()
     return () => clearTimeout(automaticUpdateTimer)
-  }, 'our-free-model: automatic update check')
+  }, 'wb-deepseek: automatic update check')
 
   // Keep the module-level "notified" marker in sync with the stored one so a
   // reload does not re-toast the same version.
@@ -2372,13 +2353,13 @@ function imageResolver(ctx, logger) {
       const hostPath = attachments.imageHostPath(ref)
       if (typeof hostPath !== 'string' || hostPath === '') return undefined
       const size = fs.statSync(hostPath).size
-      if (size > MAX_IMAGE_BYTES) { logger.warn?.(`our-free-model: image ${id} is ${size} bytes, above the ${MAX_IMAGE_BYTES} send limit`); return undefined }
+      if (size > MAX_IMAGE_BYTES) { logger.warn?.(`wb-deepseek: image ${id} is ${size} bytes, above the ${MAX_IMAGE_BYTES} send limit`); return undefined }
       const url = `data:${media};base64,${fs.readFileSync(hostPath).toString('base64')}`
       if (cache.size > 48) cache.clear()
       cache.set(cacheKey, url)
       return url
     } catch (error) {
-      logger.warn?.(`our-free-model: could not read image ${id} (${error?.message ?? error})`)
+      logger.warn?.(`wb-deepseek: could not read image ${id} (${error?.message ?? error})`)
       return undefined
     }
   }
@@ -2452,7 +2433,7 @@ async function readMarketStats(client, registry) {
 export function createApiRoutes(deps) {
   return async function handler(req, res, peer) {
     const url = new URL(req.url ?? '/', 'http://localhost')
-    const marker = '/api/our-free-model'
+    const marker = '/api/wb-deepseek'
     const markerAt = url.pathname.indexOf(marker)
     const apiPrefix = markerAt >= 0 ? url.pathname.slice(0, markerAt + marker.length) : marker
     const routePath = url.pathname.slice(markerAt >= 0 ? apiPrefix.length : 0).replace(/\/+$/, '') || '/'
@@ -2667,13 +2648,13 @@ export function createApiRoutes(deps) {
       }
       if (method === 'POST' && routePath === '/eac/login/start') {
         const started = await deps.eacAuth.start()
-        if (started.error !== undefined) deps.logger?.warn?.(`our-free-model: eac login start failed (${started.error}${started.detail ? `: ${started.detail}` : ''})`)
+        if (started.error !== undefined) deps.logger?.warn?.(`wb-deepseek: eac login start failed (${started.error}${started.detail ? `: ${started.detail}` : ''})`)
         const failure = eacLoginFailure(started)
         return send(failure.status, failure.body)
       }
       if (method === 'GET' && routePath === '/eac/login/poll') {
         const polled = await deps.eacAuth.poll(url.searchParams.get('link') ?? '')
-        if (polled.error !== undefined) deps.logger?.warn?.(`our-free-model: eac login poll failed (${polled.error}${polled.detail ? `: ${polled.detail}` : ''})`)
+        if (polled.error !== undefined) deps.logger?.warn?.(`wb-deepseek: eac login poll failed (${polled.error}${polled.detail ? `: ${polled.detail}` : ''})`)
         const failure = eacLoginFailure(polled)
         return send(failure.status, failure.body)
       }
@@ -2701,7 +2682,7 @@ export function createApiRoutes(deps) {
       if (method === 'GET' && routePath === '/pool') {
         try { return send(200, await deps.pool()) } catch (error) {
           const reason = POOL_REASONS.has(error?.reason) ? error.reason : 'unreachable'
-          deps.logger?.warn?.(`our-free-model: pool snapshot unavailable (${reason})`)
+          deps.logger?.warn?.(`wb-deepseek: pool snapshot unavailable (${reason})`)
           return send(404, { error: `pool unavailable (${reason})` })
         }
       }
@@ -2820,7 +2801,7 @@ export function createApiRoutes(deps) {
         setTimeout(() => {
           Promise.resolve()
             .then(() => deps.hotReload())
-            .catch(error => deps.logger?.warn?.(`our-free-model: hot reload failed (${error?.message ?? error})`))
+            .catch(error => deps.logger?.warn?.(`wb-deepseek: hot reload failed (${error?.message ?? error})`))
         }, 50).unref?.()
         return
       }
@@ -3681,7 +3662,7 @@ export function createPushHub({ logger = console, heartbeatMs = HEARTBEAT_MS } =
         res.write(`event: ${event}\ndata: ${JSON.stringify(data ?? {})}\n\n`)
       } catch (error) {
         clients.delete(res)
-        logger.debug?.(`our-free-model push: dropped client (${error?.message ?? error})`)
+        logger.debug?.(`wb-deepseek push: dropped client (${error?.message ?? error})`)
       }
     },
     /** Broadcast one event to every attached surface. */

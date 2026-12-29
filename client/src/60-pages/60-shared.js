@@ -4,11 +4,11 @@
     // and Roster keep working without carrying the aggregate page itself.
     function PageHero(props) {
       const { title, sub, children } = props
-      return h('header', { className: 'ofm_hero ofm_glass' },
-        h('div', { className: 'ofm_pagehead' },
-          h('div', { className: 'ofm_pagetitle' },
+      return h('header', { className: 'wbd_hero wbd_glass' },
+        h('div', { className: 'wbd_pagehead' },
+          h('div', { className: 'wbd_pagetitle' },
             h('h2', null, title),
-            h('p', { className: 'ofm_pagesub' }, sub)),
+            h('p', { className: 'wbd_pagesub' }, sub)),
           children))
     }
 
@@ -40,14 +40,14 @@
 
     /** First-fetch placeholder: three shimmering cards, not one grey line. */
     function PanelSkeleton() {
-      return h('div', { className: 'ofm_grid', 'aria-hidden': 'true' },
-        h('div', { className: 'ofm_skel' }), h('div', { className: 'ofm_skel' }), h('div', { className: 'ofm_skel' }))
+      return h('div', { className: 'wbd_grid', 'aria-hidden': 'true' },
+        h('div', { className: 'wbd_skel' }), h('div', { className: 'wbd_skel' }), h('div', { className: 'wbd_skel' }))
     }
 
     /** A load failure that names what failed and offers the retry. */
     function PanelError(props) {
       const { t, title, message, onRetry } = props
-      return h('div', { className: 'ofm_callout ofm_error ofm_rise' },
+      return h('div', { className: 'wbd_callout wbd_error wbd_rise' },
         h('div', { style: { flex: 1, minWidth: 0 } },
           h('b', null, title),
           h('div', null, message)),
@@ -79,4 +79,4 @@
       'wenyan-ultra': t('saver.level.wenyanUltra'),
     })
     /** Compact labelled metric cell used by the Saver page. */
-    const stat = (value, label) => h('div', { className: 'ofm_stat' }, h('b', null, value), h('span', null, label))
+    const stat = (value, label) => h('div', { className: 'wbd_stat' }, h('b', null, value), h('span', null, label))

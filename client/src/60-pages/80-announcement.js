@@ -1,10 +1,10 @@
     const PAGES = ['ann.performance', 'ann.preamble', 'ann.newlane', 'ann.models', 'ann.steps', 'ann.features', 'ann.updates']
 
     function announcementPortalHost() {
-      let host = document.querySelector('[data-ofm-announcement-root]')
+      let host = document.querySelector('[data-wbd-announcement-root]')
       if (host === null) {
         host = document.createElement('div')
-        host.setAttribute('data-ofm-announcement-root', 'true')
+        host.setAttribute('data-wbd-announcement-root', 'true')
         document.body.appendChild(host)
       }
       return host
@@ -33,18 +33,18 @@
       useEffect(() => () => {
         if (host.parentNode !== null) host.parentNode.removeChild(host)
       }, [host])
-      return ReactDOM.createPortal(h('div', { className: 'ofm_scrim' },
-        h('div', { className: 'ofm_ann ofm_disclaimer', role: 'dialog', 'aria-modal': 'true', 'aria-label': copy.title },
-          h('div', { className: 'ofm_annhead' },
-            h('h2', { className: 'ofm_anntitle' }, copy.title),
-            h('p', { className: 'ofm_annsub' }, copy.subtitle)),
-          h('div', { className: 'ofm_annbody' },
+      return ReactDOM.createPortal(h('div', { className: 'wbd_scrim' },
+        h('div', { className: 'wbd_ann wbd_disclaimer', role: 'dialog', 'aria-modal': 'true', 'aria-label': copy.title },
+          h('div', { className: 'wbd_annhead' },
+            h('h2', { className: 'wbd_anntitle' }, copy.title),
+            h('p', { className: 'wbd_annsub' }, copy.subtitle)),
+          h('div', { className: 'wbd_annbody' },
             h('p', null, copy.intro),
-            copy.sections.map(section => h('section', { key: section.id, className: 'ofm_disclaimersec' },
+            copy.sections.map(section => h('section', { key: section.id, className: 'wbd_disclaimersec' },
               h('h3', null, section.heading),
               h('p', null, section.body)))),
-          h('div', { className: 'ofm_annfoot' },
-            h('span', { className: 'ofm_note' }, t('disclaimer.version').replace('{n}', copy.version)),
+          h('div', { className: 'wbd_annfoot' },
+            h('span', { className: 'wbd_note' }, t('disclaimer.version').replace('{n}', copy.version)),
             h('span', { className: 'spacer' }),
             h(Button, { kind: 'primary', disabled: busy, onClick: dismiss }, busy ? t('disclaimer.saving') : copy.accept)))), host)
     }
@@ -68,20 +68,20 @@
         try { await post(`/announcement/ack?version=${encodeURIComponent(summary?.announcementVersion ?? props.version)}`) } catch { /* ack is best effort */ }
         complete()
       }
-      return ReactDOM.createPortal(h('div', { className: 'ofm_scrim' },
-        h('div', { className: 'ofm_ann', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('title') },
-          h('div', { className: 'ofm_annhead' },
-            h('h2', { className: 'ofm_anntitle' }, t('title')),
-            h('p', { className: 'ofm_annsub' }, t(PAGES[page]))),
-          h('div', { className: 'ofm_steps', 'aria-hidden': 'true' },
-            PAGES.map((key, index) => h('span', { key, className: 'ofm_step', 'data-on': index <= page ? 'true' : 'false' }))),
-          h('div', { className: 'ofm_annbody', key: page }, h(PageBody, { page, t, summary })),
-          h('div', { className: 'ofm_annfoot' },
-            h('span', { className: 'ofm_note' }, t('ann.page').replace('{n}', page + 1).replace('{total}', PAGES.length)),
+      return ReactDOM.createPortal(h('div', { className: 'wbd_scrim' },
+        h('div', { className: 'wbd_ann', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('title') },
+          h('div', { className: 'wbd_annhead' },
+            h('h2', { className: 'wbd_anntitle' }, t('title')),
+            h('p', { className: 'wbd_annsub' }, t(PAGES[page]))),
+          h('div', { className: 'wbd_steps', 'aria-hidden': 'true' },
+            PAGES.map((key, index) => h('span', { key, className: 'wbd_step', 'data-on': index <= page ? 'true' : 'false' }))),
+          h('div', { className: 'wbd_annbody', key: page }, h(PageBody, { page, t, summary })),
+          h('div', { className: 'wbd_annfoot' },
+            h('span', { className: 'wbd_note' }, t('ann.page').replace('{n}', page + 1).replace('{total}', PAGES.length)),
             h('span', { className: 'spacer' }),
             page === 0 ? h(Button, { kind: 'ghost', onClick: finish }, t('ann.later')) : h(Button, { kind: 'ghost', onClick: () => setPage(p => Math.max(0, p - 1)) }, '‹'),
             last
-              ? h(Button, { kind: 'primary', onClick: async () => { await finish(); openSection?.('our-free-model') } }, t('ann.openSettings'))
+              ? h(Button, { kind: 'primary', onClick: async () => { await finish(); openSection?.('wb-deepseek') } }, t('ann.openSettings'))
               : h(Button, { kind: 'primary', onClick: () => setPage(p => Math.min(PAGES.length - 1, p + 1)) }, '›')))), host)
     }
 
@@ -91,7 +91,7 @@
       const { t, summary } = props
       if (props.page === 0) return h(Fragment, null,
         h('h3', null, t('ann.performance')),
-        h('div', { className: 'ofm_perfshots' },
+        h('div', { className: 'wbd_perfshots' },
           h('img', { src: performanceImages[0], alt: t('ann.shot0') }),
           h('img', { src: performanceImages[1], alt: t('ann.shot1') })))
       const page = props.page - 1
@@ -110,10 +110,10 @@
         if (rows.length === 0) return h('p', null, t('loading'))
         return h(Fragment, null,
           h('h3', null, t('ann.models')),
-          h('div', { className: 'ofm_kv' }, rows.slice(0, 8).map(m => h('div', { key: m.id, className: 'ofm_kvc' },
+          h('div', { className: 'wbd_kv' }, rows.slice(0, 8).map(m => h('div', { key: m.id, className: 'wbd_kvc' },
             h('b', null, m.name),
             h('span', null, `${t(`state.${m.availability}`)} · ${m.vision ? t('tag.vision') : t('tag.text')} · ${kilo(m.contextWindow)}`)))),
-          rows.some(m => m.availability === 'region-blocked') ? h('p', { className: 'ofm_note' }, t('hint.region')) : null)
+          rows.some(m => m.availability === 'region-blocked') ? h('p', { className: 'wbd_note' }, t('hint.region')) : null)
       }
       if (page === 3) return h(Fragment, null,
         h('h3', null, t('ann.steps')),

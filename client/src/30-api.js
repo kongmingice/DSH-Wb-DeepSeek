@@ -5,7 +5,7 @@
     // 相对路径随页面 base 走，根路径部署下与原值完全一致。解析不了（无 document
     // 的宿主、非常规 base）就退回根路径原值——行为不比修复前差。
     const API = (() => {
-      try { return new URL('api/our-free-model', document.baseURI).pathname } catch { return '/api/our-free-model' }
+      try { return new URL('api/wb-deepseek', document.baseURI).pathname } catch { return '/api/wb-deepseek' }
     })()
     const SEASON = ['#4C8DFF', '#3ECFA0', '#F2A65A', '#E36AA6', '#8B7BF0', '#39B8C4', '#D9743E', '#7BB24A']
 

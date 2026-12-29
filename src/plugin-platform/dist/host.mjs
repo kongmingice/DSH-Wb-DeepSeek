@@ -5990,7 +5990,7 @@ function createNativeProductModels({ candidate, snapshot, scopesOf, stats, onCha
               entry.entries.push({ accountRef: account.accountRef, model });
             }
           } catch (error) {
-            logger.warn?.(`our-free-model: native catalog ${scope.packageId}/${scope.providerId} unavailable (${error.code ?? "CATALOG_FAILED"})`);
+            logger.warn?.(`wb-deepseek: native catalog ${scope.packageId}/${scope.providerId} unavailable (${error.code ?? "CATALOG_FAILED"})`);
           }
         }
       }
@@ -6011,7 +6011,7 @@ function createNativeProductModels({ candidate, snapshot, scopesOf, stats, onCha
     });
     return pending;
   }
-  const unsubscribe = candidate.onChanged?.(() => refresh().catch((error) => logger.warn?.(`our-free-model: native refresh failed (${error.code ?? "CATALOG_FAILED"})`)));
+  const unsubscribe = candidate.onChanged?.(() => refresh().catch((error) => logger.warn?.(`wb-deepseek: native refresh failed (${error.code ?? "CATALOG_FAILED"})`)));
   return {
     handles: (id) => typeof id === "string" && id.startsWith(prefix),
     catalog: () => catalog,
@@ -6151,7 +6151,7 @@ function createNativeProductModels({ candidate, snapshot, scopesOf, stats, onCha
         try {
           await stream?.return?.();
         } finally {
-          if (candidate.applyHooks) await candidate.applyHooks(hookEvent("response", {}), { ...hookContext, phase: "cleanup", signal: void 0, success: ok }).catch((error) => logger.warn?.(`our-free-model: native hook cleanup failed (${error.code ?? "HOOK_CLEANUP_FAILED"})`));
+          if (candidate.applyHooks) await candidate.applyHooks(hookEvent("response", {}), { ...hookContext, phase: "cleanup", signal: void 0, success: ok }).catch((error) => logger.warn?.(`wb-deepseek: native hook cleanup failed (${error.code ?? "HOOK_CLEANUP_FAILED"})`));
           if (dispatched && stats && request.recordUsage !== false) recordUsage(stats, { at: started, model: publicId(binding.scope, activeModel.id), accountRef, ok, input: counts.input_tokens ?? 0, output: counts.output_tokens ?? 0, reasoning: counts.reasoning_tokens ?? 0, cacheRead: counts.cache_read_tokens ?? 0, cacheWrite: counts.cache_write_tokens ?? 0, noUsage: !Object.keys(counts).length, origin: origin2, elapsedMs: Date.now() - started, aborted: request.signal?.aborted === true });
           if (dispatched && stats && request.recordTurn !== false) recordTurn(stats, { at: started, model: request.model, ok, recovered: false, attempts: 1, origin: origin2 });
         }
@@ -8527,7 +8527,7 @@ async function createProductionNativeCandidate({ extensionsRoot, bundleRoot, dat
     });
     throw error;
   }
-  logger.info?.(`our-free-model: prepared ${(builtinSource?.packages ?? snapshotPackages).length} native production package(s)`);
+  logger.info?.(`wb-deepseek: prepared ${(builtinSource?.packages ?? snapshotPackages).length} native production package(s)`);
   const installation = builtinSource && registerBuiltinUpgrade({
     catalog: builtinSource.catalog,
     initialRequests: builtinSource.initialRequests,
@@ -11260,7 +11260,7 @@ function createOptionalWorkbench({ dataDir, logger, managerOptions = {} } = {}) 
       } catch (error) {
         const failure4 = safe(error);
         try {
-          logger?.warn?.(`our-free-model optional workbench: ${failure4.code}`);
+          logger?.warn?.(`wb-deepseek optional workbench: ${failure4.code}`);
         } catch {
         }
         throw failure4;

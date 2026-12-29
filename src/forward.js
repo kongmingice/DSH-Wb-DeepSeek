@@ -439,7 +439,7 @@ export async function bindForwardPort(server, { address, port, attempts = BIND_A
  * @param {(body: object, options: {signal: AbortSignal}) => Promise<{status: number, text: string, headers?: Headers|Record<string,string>}>} [options.embeddings]
  * @returns {Promise<{server: http.Server, port: number, close: () => Promise<void>}>}
  */
-export async function startForwardServer({ config, complete, modelRows, log = () => {}, onTrace = () => {}, heartbeatMs = SSE_HEARTBEAT_MS, optimize = null, health = () => ({ ok: true, service: 'our-free-model' }), handleRequest, media, embeddings = null }) {
+export async function startForwardServer({ config, complete, modelRows, log = () => {}, onTrace = () => {}, heartbeatMs = SSE_HEARTBEAT_MS, optimize = null, health = () => ({ ok: true, service: 'wb-deepseek' }), handleRequest, media, embeddings = null }) {
   const server = http.createServer((req, res) => {
     const trace = traceRequest(req, res, 'forward', onTrace)
     void handle(req, res, trace).catch(error => {

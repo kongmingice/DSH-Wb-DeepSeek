@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Wb-DeepSeek",
-    "description": "Wb-DeepSeek（OFM）本地 AI 模型网关：在 DeepSeek Harness 内接入 CodeBuddy 与 WorkBuddy 渠道，提供模型管理、用量看板、自动签到及 OpenAI 兼容接口。"
+    "description": "Wb-DeepSeek 本地 AI 模型网关：在 DeepSeek Harness 内接入 CodeBuddy 与 WorkBuddy 渠道，提供模型管理、用量看板、自动签到及 OpenAI 兼容接口。"
   }
 }

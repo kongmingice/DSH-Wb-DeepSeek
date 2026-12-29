@@ -47,9 +47,9 @@ import {
 export { backupPackage, restoreBackup, listPackageFiles, installStaged, verifyInstalled } from './upgrade-files.js'
 export { stableStringify }
 
-const REPO = 'Ebony-Vinyl/dsh-our-free-model'
+const REPO = 'kongmingice/Wb-DeepSeek'
 /** This package's own name, as a package manager records it in the profile. */
-const PACKAGE_NAME = 'dsh-our-free-model'
+const PACKAGE_NAME = 'dsh-wb-deepseek'
 
 /**
  * Mirrors transport signed stable pointers and immutable commit bytes.
@@ -155,15 +155,15 @@ const LEGACY_PAYLOAD_DIRS = ['vendor/magpie/bin', 'src/engine-parts', 'vendor/ma
 const isLegacyPayload = rel => LEGACY_PAYLOAD_DIRS.some(directory => rel.startsWith(`${directory}/`))
 // Windows can report these for a file in use or a permissions failure.
 const LOCKED_CODES = new Set(['EPERM', 'EACCES', 'EBUSY'])
-const RESTART_MARKER = Symbol.for('our-free-model.restart-required-versions')
-const PROCESS_EPOCH = Symbol.for('our-free-model.process-epoch')
+const RESTART_MARKER = Symbol.for('wb-deepseek.restart-required-versions')
+const PROCESS_EPOCH = Symbol.for('wb-deepseek.process-epoch')
 const processEpoch = globalThis[PROCESS_EPOCH] ??= crypto.randomUUID()
 const restartRequiredVersions = globalThis[RESTART_MARKER] ??= new Map()
 // Hot reload evaluates a fresh updater module before the old request finishes.
 // A process-wide lock keeps the successor from starting a second transaction.
-const UPGRADE_LOCKS = Symbol.for('our-free-model.upgrade-locks')
+const UPGRADE_LOCKS = Symbol.for('wb-deepseek.upgrade-locks')
 const upgradeLocks = globalThis[UPGRADE_LOCKS] ??= new Set()
-const UPGRADE_LOCK_TOKENS = Symbol.for('our-free-model.upgrade-lock-tokens')
+const UPGRADE_LOCK_TOKENS = Symbol.for('wb-deepseek.upgrade-lock-tokens')
 const upgradeLockTokens = globalThis[UPGRADE_LOCK_TOKENS] ??= new Map()
 
 // Semver comparison lives in ./semver.js — the standalone package ships
@@ -291,7 +291,7 @@ export function parseUploadPackRefs(body) {
 async function resolveViaApi(ref, fetchImpl, signal) {
   const response = await fetchImpl(`https://api.github.com/repos/${REPO}/commits/${encodeURIComponent(ref)}`, {
     redirect: 'error', signal,
-    headers: { accept: 'application/vnd.github.sha', 'user-agent': 'our-free-model-updater' },
+    headers: { accept: 'application/vnd.github.sha', 'user-agent': 'wb-deepseek-updater' },
   })
   if (!response.ok) {
     discardResponseBody(response)
@@ -312,7 +312,7 @@ async function resolveViaApi(ref, fetchImpl, signal) {
 async function resolveViaRefAdvertisement(ref, fetchImpl, signal) {
   const response = await fetchImpl(`https://github.com/${REPO}/info/refs?service=git-upload-pack`, {
     redirect: 'error', signal,
-    headers: { accept: 'application/x-git-upload-pack-advertisement', 'user-agent': 'our-free-model-updater' },
+    headers: { accept: 'application/x-git-upload-pack-advertisement', 'user-agent': 'wb-deepseek-updater' },
   })
   if (!response.ok) {
     discardResponseBody(response)
@@ -329,7 +329,7 @@ async function resolveViaRefAdvertisement(ref, fetchImpl, signal) {
 async function resolveViaCommitFeed(ref, fetchImpl, signal) {
   const response = await fetchImpl(`https://github.com/${REPO}/commits/${encodeURIComponent(ref)}.atom`, {
     redirect: 'error', signal,
-    headers: { accept: 'application/atom+xml', 'user-agent': 'our-free-model-updater' },
+    headers: { accept: 'application/atom+xml', 'user-agent': 'wb-deepseek-updater' },
   })
   if (!response.ok) {
     discardResponseBody(response)
@@ -345,7 +345,7 @@ async function resolveViaCommitFeed(ref, fetchImpl, signal) {
 const OFFICIAL_RELEASES_LATEST = `https://api.github.com/repos/${REPO}/releases/latest`
 const CONTENTS_FEED = `https://api.github.com/repos/${REPO}/contents/feed/manifest.json`
 const OFFICIAL_RELEASE_TAG = /^v?\d+\.\d+\.\d+$/
-const archiveName = version => `dsh-our-free-model-${version}.tgz`
+const archiveName = version => `dsh-wb-deepseek-${version}.tgz`
 
 /** Cap bytes as they arrive, including chunked responses without a length. */
 async function boundedBody(response, limit, label, signal, idleMs) {
@@ -391,7 +391,7 @@ async function resolveLatestRelease(source, fetchImpl, signal) {
   if (source !== OFFICIAL_RELEASES_LATEST) return undefined
   const response = await fetchImpl(source, {
     redirect: 'error', signal,
-    headers: { accept: 'application/vnd.github+json', 'user-agent': 'our-free-model-updater' },
+    headers: { accept: 'application/vnd.github+json', 'user-agent': 'wb-deepseek-updater' },
   })
   if (!response.ok) throw new Error(`GitHub Releases latest returned HTTP ${response.status}`)
   const release = JSON.parse(await boundedBody(response, MAX_MANIFEST_BYTES, 'GitHub Releases latest response', signal))
@@ -569,7 +569,7 @@ export async function downloadManifest(sources, { timeoutMs = 15000, fetchImpl =
         const contents = snapshot.startsWith(`${CONTENTS_FEED}?ref=`)
         const response = await fetchImpl(bustCdnCache(snapshot), {
           redirect: 'error',
-          headers: contents ? { accept: 'application/vnd.github.raw+json', 'user-agent': 'our-free-model-updater' } : { accept: 'application/json' },
+          headers: contents ? { accept: 'application/vnd.github.raw+json', 'user-agent': 'wb-deepseek-updater' } : { accept: 'application/json' },
           signal,
         })
         if (!response.ok) { failures.push(`${manifestSource} -> HTTP ${response.status}`); continue }
@@ -780,7 +780,7 @@ async function downloadReleaseArchive(asset, version, fetchImpl, timeoutMs, stag
       try {
         response = await fetchImpl(url, {
           signal: AbortSignal.any([deadline, headersTimeout.signal]), redirect: 'manual', credentials: 'omit',
-          headers: { accept: 'application/octet-stream', 'user-agent': 'our-free-model-updater' },
+          headers: { accept: 'application/octet-stream', 'user-agent': 'wb-deepseek-updater' },
         })
       } catch { break } finally { clearTimeout(timer) }
       if (response.redirected) throw new Error('unexpected automatic release redirect')
@@ -912,7 +912,7 @@ async function verifiedArchiveFiles(archive, manifest, revision, fetchImpl, time
     const signal = AbortSignal.timeout(Math.min(remaining, stageTimeoutFor(file.size, timeoutMs)))
     const response = await fetchImpl(url, {
       signal, redirect: 'error', credentials: 'omit',
-      headers: { accept: 'application/vnd.github.raw+json', 'user-agent': 'our-free-model-updater' },
+      headers: { accept: 'application/vnd.github.raw+json', 'user-agent': 'wb-deepseek-updater' },
     })
     if (!response.ok || response.redirected) throw new Error(`release repair ${file.path}: HTTP ${response.status}`)
     members.set(file.path, await readSignedFile(response, file, signal))
@@ -1063,10 +1063,10 @@ export function verifyStaged(stageDir, manifest) {
  * Does a package manager own the installed copy?
  *
  * The desktop "real directory" install adds the plugin to the profile's
- * `dependencies`, which hands `<profile>/node_modules/dsh-our-free-model` to
+ * `dependencies`, which hands `<profile>/node_modules/dsh-wb-deepseek` to
  * pnpm. With the default `distribution: self` the in-app upgrader then becomes
  * a second writer on a pnpm-owned directory; on Windows pnpm's own atomic
- * replace fails partway and leaves `dsh-our-free-model_tmp_<pid>_<n>` behind.
+ * replace fails partway and leaves `dsh-wb-deepseek_tmp_<pid>_<n>` behind.
  *
  * Two exact, filesystem-local records prove that ownership, both read beside
  * the profile root (two levels above `pkgDir`):
@@ -1074,7 +1074,7 @@ export function verifyStaged(stageDir, manifest) {
  * - the profile's `pnpm-lock.yaml` declares this package as a dependency: a
  *   `specifier` entry keyed by the package name;
  * - the profile's `node_modules/.modules.yaml` lists
- *   `dsh-our-free-model@<specifier>` under `hoistedLocations`.
+ *   `dsh-wb-deepseek@<specifier>` under `hoistedLocations`.
  *
  * A `node_modules/` directory inside the plugin copy is deliberately not a
  * signal: under pnpm's hoisted linker a tarball dependency installs without
@@ -1240,7 +1240,7 @@ export class PluginUpdater {
     try { if (!managed) this.reconcileRecovery() } catch (error) {
       this.error = `could not commit startup upgrade state (${error?.message ?? error}); close the host and restart to retry`
       this.errorCode = LOCKED_CODES.has(error?.code) ? 'UPDATE_FILE_LOCKED' : 'UPDATE_WRITE_FAILED'
-      this.deps.log?.(`our-free-model: ${this.error}`)
+      this.deps.log?.(`wb-deepseek: ${this.error}`)
     }
   }
 
@@ -1302,7 +1302,7 @@ export class PluginUpdater {
       writeUpdateRecord(this.cleanupFile, { pkgDir: path.resolve(this.deps.pkgDir), files: remaining })
       return remaining
     } catch (error) {
-      this.deps.log?.(`our-free-model: deferred engine cleanup pending (${error?.message ?? error}); close the host and restart to retry`)
+      this.deps.log?.(`wb-deepseek: deferred engine cleanup pending (${error?.message ?? error}); close the host and restart to retry`)
       return this.deferredCleanup ?? []
     }
   }
@@ -1484,7 +1484,7 @@ export class PluginUpdater {
       fs.mkdirSync(this.deps.dataDir, { recursive: true })
       fs.writeFileSync(path.join(this.deps.dataDir, 'updates.json'), JSON.stringify({ applied: this.history }, undefined, 2))
     } catch (error) {
-      this.deps.log?.(`our-free-model: could not write update history (${error?.message ?? error})`)
+      this.deps.log?.(`wb-deepseek: could not write update history (${error?.message ?? error})`)
     }
   }
 
@@ -1567,7 +1567,7 @@ export class PluginUpdater {
       this.checkedAt = Date.now()
       this.error = ''
       this.errorCode = ''
-      this.deps.log?.(`our-free-model: update check via ${source} -> ${manifest.version} (installed ${current})`)
+      this.deps.log?.(`wb-deepseek: update check via ${source} -> ${manifest.version} (installed ${current})`)
       return { available: compareVersions(manifest.version, current) > 0, current, latest: manifest.version }
     } catch (error) {
       this.error = String(error?.message ?? error)
@@ -1600,7 +1600,7 @@ export class PluginUpdater {
           verifyKey: this.deps.manifestPublicKey,
         })).manifest
       } catch (error) {
-        this.deps.log?.(`our-free-model: could not load the signed release for ${installed} (${error?.message ?? error})`)
+        this.deps.log?.(`wb-deepseek: could not load the signed release for ${installed} (${error?.message ?? error})`)
         return
       }
     }
@@ -1610,7 +1610,7 @@ export class PluginUpdater {
       if (this.currentVersion() !== installed || JSON.stringify(state) !== JSON.stringify(this.loadUpgradeState())) return
       this.commitRecoveredRelease({ ...state, migratedLegacyState: true }, installedManifest)
     } catch (error) {
-      this.deps.log?.(`our-free-model: could not verify legacy installed release ${installed} (${error?.message ?? error})`)
+      this.deps.log?.(`wb-deepseek: could not verify legacy installed release ${installed} (${error?.message ?? error})`)
     } finally { releaseUpgradeLease(this.leaseFile, lease.token) }
   }
 
@@ -1779,11 +1779,11 @@ export class PluginUpdater {
         phase: restartRequired ? 'awaiting-start' : 'complete', activated, restartRequired,
       })
       if (restartRequired) restartRequiredVersions.set(this.deps.pkgDir, { version: manifest.version, epoch: this.deps.processEpoch })
-      try { removeSync(this.stageDir, { recursive: true, force: true }) } catch (error) { this.deps.log?.(`our-free-model: staging cleanup failed (${error?.message ?? error})`) }
+      try { removeSync(this.stageDir, { recursive: true, force: true }) } catch (error) { this.deps.log?.(`wb-deepseek: staging cleanup failed (${error?.message ?? error})`) }
       const record = { from: previous, to: manifest.version, at: Date.now(), ok: true, files: manifest.files.length, bytes: staged.bytes, backedUp, activated, restartRequired, retained: result.retained, reused: staged.reused }
       if (activated) this.recordHistory(record)
       this.checkedAt = Date.now()
-      this.deps.log?.(`our-free-model: ${activated ? 'upgraded' : 'pending startup'} ${previous} -> ${manifest.version} (${manifest.files.length} files)`)
+      this.deps.log?.(`wb-deepseek: ${activated ? 'upgraded' : 'pending startup'} ${previous} -> ${manifest.version} (${manifest.files.length} files)`)
       return { ...result, activated, restartRequired }
     } catch (error) {
       this.error = String(error?.message ?? error)
@@ -1803,7 +1803,7 @@ export class PluginUpdater {
       upgradeLocks.delete(this.deps.pkgDir)
       if (upgradeLockTokens.get(this.deps.pkgDir) === lease.token) upgradeLockTokens.delete(this.deps.pkgDir)
       try { releaseUpgradeLease(this.leaseFile, lease.token) } catch (error) {
-        this.deps.log?.(`our-free-model: could not release upgrade lock (${error?.message ?? error})`)
+        this.deps.log?.(`wb-deepseek: could not release upgrade lock (${error?.message ?? error})`)
       }
     }
   }

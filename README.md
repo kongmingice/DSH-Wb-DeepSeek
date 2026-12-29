@@ -6,8 +6,9 @@ Wb-DeepSeek 是基于 Our Free Model 移植修改的 DeepSeek Harness（DSH）�
 
 ### 只保留 CodeBuddy 与 WorkBuddy
 
-- 对话页的模型选择器只显示 **CodeBuddy（腾讯）** 与 **WorkBuddy（国际版）** 两个渠道的模型。
-- 免费模型分组、地区免费模型和 DeepSeek 账号等其他入口不再显示；底层路由、已有会话与网关转发保持兼容，原有账号和配置不受影响。
+- Wb-DeepSeek 只向 DSH 提供 **CodeBuddy（腾讯）** 与 **WorkBuddy（国际版）** 两个账号渠道；系统自带的 DeepSeek 模型保持可见、可正常使用。
+- 插件自带的独立免费模型已从运行路径和网关清单中移除，不再注册或发现；已有账号和配置不受影响。
+- 频道页按固定顺序展示：WorkBuddy 国内版在第一位，国际版在第二位；国内版账号或模型全部关闭时也保持原位，不会沉到底部。
 - 设置页围绕这两个渠道做了精简：顶部为「模型 / 调优 / 运维」，WorkBuddy 卡片位于「模型」页，自动签到、延迟、轮转三个开关在标题下方，连接状态与账号备份也在该页。
 - 已移除无关的推荐、反馈、搜索、模型工作室、聚合渠道，以及原免费模型页的模型清单、额度看板、本地转发和出口代理等入口。
 
@@ -19,10 +20,16 @@ Wb-DeepSeek 是基于 Our Free Model 移植修改的 DeepSeek Harness（DSH）�
   - `POST https://www.workbuddy.ai/v2/billing/meter/checkin-activity-status`
   - `POST https://www.workbuddy.ai/v2/billing/meter/daily-checkin`
 
+### 请求重试修复
+
+- 修复上游返回 401/403、`14003 model busy` 或 429 限流后，重试分支引用已不存在的 `body` 变量导致整轮报 `body is not defined` 的问题。
+- 初始请求与四处重试现在统一复用已经过请求头策略处理的 `preferredBody`。
+
 ### 品牌
 
 - 插件显示名称统一为 **Wb-DeepSeek**，包括设置页、图标、提示文案以及 DSH 插件清单读取的语言元数据。
-- 保留原有技术包名、插件 ID、数据目录与网关端口，升级不会破坏已有安装、账号与配置。
+- 底层使用独立的技术包名 `dsh-wb-deepseek`、插件 ID `wb-deepseek`、数据目录 `~/.dsh/wb-deepseek`、网关端口 `8327` 与提供方标识 `wb-buddy` / `wb-workbuddy`，可以和原版 Our Free Model 同时安装运行。
+- 设置 API、渠道 RPC、浏览器样式和本地存储均使用独立命名空间，不会覆盖原版插件的配置或账号数据。
 
 ## 下载
 

@@ -7,7 +7,7 @@
      */
     function FreePage(props) {
       const { t, ctx, summary } = props
-      return h('div', { className: 'ofm_page ofm_workbuddy_stage' },
+      return h('div', { className: 'wbd_page wbd_workbuddy_stage' },
         h(ChannelsPage, {
           t, ctx, summary, embedded: true,
           art: h(Tank, { pct: 68, level: 'ok', size: 'xl', label: t('chan.title') }),

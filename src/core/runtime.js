@@ -95,7 +95,7 @@ export function createRuntimeStores({ dataDir, logger = console }) {
 export function createModelRuntime({
   settings, stats, availability, catalogStore,
   logger = console,
-  attributionUserAgent = 'our-free-model',
+  attributionUserAgent = 'wb-deepseek',
   resolveImage,
   sealedCredential = () => null,
   onSealedUnavailable = () => {},
@@ -366,7 +366,7 @@ export function createModelRuntime({
         if (listing.length > 0) rows = freeListingRows(listing)
         lastListingAt = Date.now()
       } catch (error) {
-        if (!disposed) logger.warn?.(`our-free-model: model listing refresh failed (${error?.message ?? error}); keeping the cached catalog`)
+        if (!disposed) logger.warn?.(`wb-deepseek: model listing refresh failed (${error?.message ?? error}); keeping the cached catalog`)
       }
     }
     if (disposed) return { catalog, sources }
@@ -398,7 +398,7 @@ export function createModelRuntime({
     }))
     if (typeof accountChannelRuntime?.refresh === 'function') {
       try { await accountChannelRuntime.refresh() }
-      catch (error) { logger.warn?.(`our-free-model: account catalog refresh failed (${error?.message ?? error})`) }
+      catch (error) { logger.warn?.(`wb-deepseek: account catalog refresh failed (${error?.message ?? error})`) }
     }
     if (disposed) return { catalog, sources }
     mergeCatalogs()
@@ -434,10 +434,10 @@ export function createModelRuntime({
       if (error?.code === CODE.credential) {
         sealedCatalog = []
         catalogStore.update({ sealIds: [] })
-        logger.warn?.('our-free-model: the sealed lane refused its credential; its models are hidden until it is accepted again')
+        logger.warn?.('wb-deepseek: the sealed lane refused its credential; its models are hidden until it is accepted again')
         return { ok: false, count: 0 }
       }
-      logger.warn?.(`our-free-model: sealed lane listing failed (${error?.code ?? 'unknown'}); keeping its cached roster`)
+      logger.warn?.(`wb-deepseek: sealed lane listing failed (${error?.code ?? 'unknown'}); keeping its cached roster`)
       return { ok: false, count: sealedCatalog.length }
     }
   }
@@ -460,7 +460,7 @@ export function createModelRuntime({
       catalogStore.update({ kiloRows: kiloCatalog })
       return true
     } catch (error) {
-      if (!disposed) logger.warn?.(`our-free-model: Kilo channel listing failed (${error?.code ?? error?.message ?? 'unknown'}); keeping its cached roster`)
+      if (!disposed) logger.warn?.(`wb-deepseek: Kilo channel listing failed (${error?.code ?? error?.message ?? 'unknown'}); keeping its cached roster`)
       return false
     }
   }
@@ -469,7 +469,7 @@ export function createModelRuntime({
     if (disposed) return { data: [] }
     const started = Date.now()
     const listing = await getJson('/inference/v1/models', {
-      session: sessionFor('catalog:our-free-model'),
+      session: sessionFor('catalog:wb-deepseek'),
       attributionUserAgent,
       signal: lifetime.signal,
     })
@@ -529,7 +529,7 @@ export function createModelRuntime({
     const allThrottled = verdicts.length > 0 && verdicts.every(row => row.state === STATE.throttled)
     if (allThrottled) {
       probeBackoffUntil = Date.now() + 30 * 60_000
-      logger.warn?.('our-free-model: the manual probe hit the lane quota; the breaker now carries the window')
+      logger.warn?.('wb-deepseek: the manual probe hit the lane quota; the breaker now carries the window')
     } else {
       probeBackoffUntil = 0
     }
@@ -571,7 +571,7 @@ export function createModelRuntime({
       // 出口变更即换桶：额度断路器与客户端锁随旧出口一起失效（issue #708 的
       // 换出口思路），但这是用户显式改出口触发的，一次出口变更只清一次。
       // 只使旧判定失效并通知选择器，不发送任何自动探测请求。
-      logger.info?.(`our-free-model: egress changed to ${seen.ip}${seen.country ? ` (${seen.country})` : ''}; previous availability marked stale`)
+      logger.info?.(`wb-deepseek: egress changed to ${seen.ip}${seen.country ? ` (${seen.country})` : ''}; previous availability marked stale`)
     }
     return true
   }

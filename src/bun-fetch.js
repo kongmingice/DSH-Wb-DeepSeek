@@ -74,7 +74,7 @@ function managedBunCandidates({ platform, dshHome, env, home }) {
   const name = platform === 'win32' ? 'bun.exe' : 'bun'
   const dataRoot = join(dshHome, DATA_DIR_NAME)
   const configuredHome = typeof env.OFM_HOME === 'string' ? env.OFM_HOME.trim() : ''
-  const standaloneRoot = configuredHome ? resolve(configuredHome) : join(home, '.our-free-model')
+  const standaloneRoot = configuredHome ? resolve(configuredHome) : join(home, '.wb-deepseek')
   const roots = [...new Set([
     join(standaloneRoot, 'local-hub', 'runtime', 'bun'), join(standaloneRoot, 'runtime', 'bun'),
     join(dataRoot, 'runtime', 'bun'), join(dataRoot, 'local-hub', 'runtime', 'bun'),

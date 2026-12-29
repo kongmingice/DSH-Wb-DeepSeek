@@ -28,7 +28,7 @@
       const action = useControlAction(props.onChange, props.disabled || props.busy)
       return h('button', {
         type: 'button',
-        className: 'ofm_switch',
+        className: 'wbd_switch',
         role: 'switch',
         'aria-label': props.label,
         'aria-checked': props.checked ? 'true' : 'false',
@@ -38,15 +38,15 @@
       }, h('i'), props.label === undefined ? null : h('span', null, props.label))
     }
 
-    const Pill = (props) => h('span', { className: `ofm_pill${props.strong ? ' strong' : ''}` },
-      props.tone === undefined ? null : h('span', { className: `ofm_dot ${props.tone}` }),
+    const Pill = (props) => h('span', { className: `wbd_pill${props.strong ? ' strong' : ''}` },
+      props.tone === undefined ? null : h('span', { className: `wbd_dot ${props.tone}` }),
       props.children)
 
     function Button(props) {
       const action = useControlAction(props.onClick, props.disabled || props.busy || props['aria-busy'] === 'true')
       return h('button', {
         type: 'button',
-        className: 'ofm_btn' + (props.kind === undefined ? '' : ' ' + props.kind),
+        className: 'wbd_btn' + (props.kind === undefined ? '' : ' ' + props.kind),
         disabled: props.disabled || props.busy || action.busy,
         onClick: action.invoke,
         title: props.title,
@@ -56,10 +56,10 @@
     }
 
     function Section(props) {
-      return h('section', { className: 'ofm_sec' },
-        h('div', { className: 'ofm_sechead' },
-          h('span', { className: 'ofm_sec_title' }, props.title),
-          props.hint === undefined ? null : h('span', { className: 'ofm_sec_hint' }, props.hint)),
+      return h('section', { className: 'wbd_sec' },
+        h('div', { className: 'wbd_sechead' },
+          h('span', { className: 'wbd_sec_title' }, props.title),
+          props.hint === undefined ? null : h('span', { className: 'wbd_sec_hint' }, props.hint)),
         props.children)
     }
 
@@ -82,14 +82,14 @@
       hostDefined: t('effect.hostDefined.hint'),
     })
     const EffectBadge = ({ t, kind }) => h('span', {
-      className: 'ofm_effect',
+      className: 'wbd_effect',
       title: EFFECT_HINT(t)[kind] ?? '',
       'aria-label': `${EFFECT_LABEL(t)[kind] ?? kind}: ${EFFECT_HINT(t)[kind] ?? ''}`,
     }, EFFECT_LABEL(t)[kind] ?? kind)
 
     function Panel(props) {
-      return h('div', { className: 'ofm_panel' },
-        props.title === undefined ? null : h('div', { className: 'ofm_paneltitle' }, props.title, props.hint === undefined ? null : h('span', { className: 'ofm_sec_hint' }, props.hint)),
+      return h('div', { className: 'wbd_panel' },
+        props.title === undefined ? null : h('div', { className: 'wbd_paneltitle' }, props.title, props.hint === undefined ? null : h('span', { className: 'wbd_sec_hint' }, props.hint)),
         props.children)
     }
 
@@ -98,17 +98,17 @@
       const { days, t } = props
       const cells = useMemo(() => buildHeatCells(days), [days])
       const peak = cells.reduce((max, cell) => Math.max(max, cell.total), 0)
-      if (cells.length === 0) return h('p', { className: 'ofm_note' }, t('heat.empty'))
+      if (cells.length === 0) return h('p', { className: 'wbd_note' }, t('heat.empty'))
       const level = value => value === 0 ? '' : peak === 0 ? '' : value / peak > 0.66 ? 'l4' : value / peak > 0.4 ? 'l3' : value / peak > 0.16 ? 'l2' : 'l1'
       return h(Fragment, null,
-        h('div', { className: 'ofm_heat', role: 'img', 'aria-label': t('heat.title') },
+        h('div', { className: 'wbd_heat', role: 'img', 'aria-label': t('heat.title') },
           cells.map((cell, index) => h('div', {
             key: `${cell.day}-${index}`,
-            className: 'ofm_cell ' + level(cell.total),
+            className: 'wbd_cell ' + level(cell.total),
             title: `${cell.day} · ${cell.total.toLocaleString()} tokens${cell.models.length ? ` · ${cell.models.join(', ')}` : ''}`,
           }))),
-        h('div', { className: 'ofm_scale' }, t('heat.legend'),
-          ['l1', 'l2', 'l3', 'l4'].map(cls => h('span', { key: cls, className: `ofm_cell ${cls}` })),
+        h('div', { className: 'wbd_scale' }, t('heat.legend'),
+          ['l1', 'l2', 'l3', 'l4'].map(cls => h('span', { key: cls, className: `wbd_cell ${cls}` })),
           t('heat.legendMore')))
     }
 
@@ -146,7 +146,7 @@
       const area = `${line} L${points[points.length - 1].x.toFixed(1)},${height - pad.bottom} L${points[0].x.toFixed(1)},${height - pad.bottom} Z`
       const color = metric === 'total' ? 'var(--dsw-alias-state-business-primary)' : (props.color ?? 'var(--dsw-alias-state-business-primary)')
       const ticks = [0, 0.5, 1].map(frac => ({ y: pad.top + frac * (height - pad.top - pad.bottom), label: kilo(peak * (1 - frac)) }))
-      return h('svg', { className: 'ofm_svg', viewBox: `0 0 ${width} ${height}`, preserveAspectRatio: 'none', role: 'img' },
+      return h('svg', { className: 'wbd_svg', viewBox: `0 0 ${width} ${height}`, preserveAspectRatio: 'none', role: 'img' },
         h('defs', null, h('linearGradient', { id: 'ofmFill', x1: '0', y1: '0', x2: '0', y2: '1' },
           h('stop', { offset: '0%', 'stop-color': color, 'stopOpacity': '0.32' }),
           h('stop', { offset: '100%', 'stop-color': color, 'stopOpacity': '0.02' }))),
@@ -164,14 +164,14 @@
 
     function Sparkline(props) {
       const values = props.values
-      if (values.length < 2) return h('span', { className: 'ofm_note' }, props.t('speed.none'))
+      if (values.length < 2) return h('span', { className: 'wbd_note' }, props.t('speed.none'))
       const width = 150
       const height = 30
       const peak = Math.max(...values, 1)
       const floor = Math.min(...values, 0)
       const span = Math.max(1e-6, peak - floor)
       const line = values.map((value, index) => `${index === 0 ? 'M' : 'L'}${(index / (values.length - 1) * width).toFixed(1)},${(height - ((value - floor) / span) * (height - 4) - 2).toFixed(1)}`).join(' ')
-      return h('svg', { className: 'ofm_svg', viewBox: `0 0 ${width} ${height}`, preserveAspectRatio: 'none', style: { height } },
+      return h('svg', { className: 'wbd_svg', viewBox: `0 0 ${width} ${height}`, preserveAspectRatio: 'none', style: { height } },
         h('path', { d: line, fill: 'none', stroke: props.color ?? 'var(--dsw-alias-state-business-primary)', strokeWidth: 1.6, strokeLinejoin: 'round', vectorEffect: 'non-scaling-stroke' }))
     }
 

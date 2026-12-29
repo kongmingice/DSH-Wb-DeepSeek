@@ -87,7 +87,7 @@ export function createOptionalWorkbench({ dataDir, logger, managerOptions = {} }
         const failure = safe(error)
         // Fixed codes only: no upstream stderr, selected private paths, query
         // strings, cookies, raw profiles, launcher handles or trust keys.
-        try { logger?.warn?.(`our-free-model optional workbench: ${failure.code}`) } catch {}
+        try { logger?.warn?.(`wb-deepseek optional workbench: ${failure.code}`) } catch {}
         throw failure
       }
     },

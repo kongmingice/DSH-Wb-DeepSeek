@@ -8,7 +8,7 @@ import { rejectionFor } from '../../../src/trust.js'
 import { createProductLocalHub } from './product.mjs'
 import { API_PREFIX as HUB_PREFIX } from '../api.mjs'
 
-const STUDIO_PREFIX = '/api/our-free-model/studio'
+const STUDIO_PREFIX = '/api/wb-deepseek/studio'
 const BODY_LIMIT = 8 * 1024 * 1024
 const webRoot = fileURLToPath(new URL('../../standalone/web/', import.meta.url))
 const securityHeaders = Object.freeze({
@@ -204,7 +204,7 @@ export function createPluginStudio({
         return json(res, 200, health())
       }
       if (routePath === '/api/info' && method === 'GET') return json(res, 200, {
-        product: 'our-free-model', ...health(),
+        product: 'wb-deepseek', ...health(),
       })
       if (routePath === '/api/summary' && method === 'GET') {
         // Match the same public model list the workbench validates on save.

@@ -120,10 +120,10 @@
     /** KPI cards: one reading per card, exactly like the gateway consoles. */
     function KpiCard(props) {
       const { label, value, sub, tone } = props
-      return h('div', { className: `ofm_kpi ofm_glass${tone ? ` ${tone}` : ''}` },
-        h('span', { className: 'ofm_kpilabel' }, label),
-        h('b', { className: 'ofm_kpivalue' }, value),
-        sub === undefined ? null : h('span', { className: 'ofm_kpisub' }, sub))
+      return h('div', { className: `wbd_kpi wbd_glass${tone ? ` ${tone}` : ''}` },
+        h('span', { className: 'wbd_kpilabel' }, label),
+        h('b', { className: 'wbd_kpivalue' }, value),
+        sub === undefined ? null : h('span', { className: 'wbd_kpisub' }, sub))
     }
 
     function LedgerPage(props) {
@@ -153,28 +153,28 @@
       const cacheBase = totals.inputTokens + totals.cacheReadTokens
 
       if (ledger.status === 'unavailable') {
-        return h('div', { className: 'ofm_page' },
+        return h('div', { className: 'wbd_page' },
           h(PageHero, { title: t('dash.title'), sub: t('dash.sub') }),
-          h('div', { className: 'ofm_callout' }, h('div', null, t('chan.rpc.unavailable'))))
+          h('div', { className: 'wbd_callout' }, h('div', null, t('chan.rpc.unavailable'))))
       }
-      return h('div', { className: 'ofm_page' },
+      return h('div', { className: 'wbd_page' },
         h(PageHero, { t, titleKey: 'dash.title', subKey: 'dash.sub' },
-          h('div', { className: 'ofm_seg', role: 'tablist' },
+          h('div', { className: 'wbd_seg', role: 'tablist' },
             ['today', 'all'].map(key => h('button', {
               key, type: 'button', 'aria-pressed': scope === key ? 'true' : 'false',
               onClick: () => setScope(key),
             }, key === 'today' ? t('dash.today') : t('dash.all')))),
           h(Button, { onClick: () => void ledger.reload() }, t('dash.refresh'))),
-        !loaded ? h('div', { className: 'ofm_chanwrap' }, [0, 1, 2].map(i => h('div', { className: 'ofm_skel', key: i, style: { minHeight: 120 } }))) : null,
-        loaded ? h('div', { className: 'ofm_kpis' },
+        !loaded ? h('div', { className: 'wbd_chanwrap' }, [0, 1, 2].map(i => h('div', { className: 'wbd_skel', key: i, style: { minHeight: 120 } }))) : null,
+        loaded ? h('div', { className: 'wbd_kpis' },
           h(KpiCard, { label: scope === 'today' ? t('dash.kpiToday') : t('dash.kpiScopeAll'), value: fmtInt(tokenTotal), sub: `${t('dash.input')} ${fmtInt(totals.inputTokens)} · ${t('dash.output')} ${fmtInt(totals.outputTokens)} · ${t('dash.reasoning')} ${fmtInt(totals.reasoningTokens)}` }),
           h(KpiCard, { label: t('dash.kpiCumulative'), value: fmtInt((cumulative.inputTokens ?? 0) + (cumulative.outputTokens ?? 0)), sub: `${t('dash.input')} ${fmtInt(cumulative.inputTokens)} · ${t('dash.output')} ${fmtInt(cumulative.outputTokens)} · ${t('dash.reasoning')} ${fmtInt(cumulative.reasoningTokens)}` }),
           h(KpiCard, { label: t('dash.kpiSpeed'), value: fmtTps(totals.avgTps), sub: `${t('dash.ttft')} ${fmtMs(totals.avgTtftMs)}` }),
           h(KpiCard, { label: t('dash.kpiCache'), value: fmtPct(totals.cacheReadTokens, cacheBase), sub: `${t('dash.cacheTokens')} ${fmtInt(totals.cacheReadTokens)}` }),
           h(KpiCard, { label: t('dash.kpiRequests'), value: fmtInt(totals.requests), sub: `${t('dash.successRate')} ${fmtPct(totals.requests - totals.errors, totals.requests)} · ${t('dash.failed')} ${fmtInt(totals.errors)}`, tone: totals.errors > 0 ? 'warn' : '' })) : null,
         loaded ? h(Section, { title: t('dash.recentTitle'), hint: t('dash.recentHint') },
-          entries.length === 0 ? h('p', { className: 'ofm_note' }, t('dash.empty'))
-            : h('div', { className: 'ofm_tablewrap' }, h('table', { className: 'ofm_table' },
+          entries.length === 0 ? h('p', { className: 'wbd_note' }, t('dash.empty'))
+            : h('div', { className: 'wbd_tablewrap' }, h('table', { className: 'wbd_table' },
                 h('thead', null, h('tr', null,
                 h('th', { key: 'time' }, t('log.time')),
                 h('th', { key: 'chan' }, t('chan.titleSingle')),
@@ -196,18 +196,18 @@
                 h('td', null, entry.model),
                 h('td', null, entry.accountId || '—'),
                 h('td', null, entry.channel === 'gateway' ? t('log.viaGateway') : t('log.viaDirect')),
-                h('td', null, entry.error ? h('span', { className: 'ofm_badge unavailable', title: entry.error }, t('log.failed')) : h('span', { className: 'ofm_badge available' }, t('log.ok'))),
-                h('td', { className: 'ofm_num' }, fmtMs(entry.durationMs)),
-                h('td', { className: 'ofm_num' }, fmtMs(entry.ttftMs)),
-                h('td', { className: 'ofm_num' }, fmtTps(entry.tps)),
-                h('td', { className: 'ofm_num' }, fmtInt(entry.inputTokens)),
-                h('td', { className: 'ofm_num' }, fmtInt(entry.outputTokens)),
-                h('td', { className: 'ofm_num' }, Number.isFinite(entry.reasoningTokens) ? fmtInt(entry.reasoningTokens) : '—'),
-                h('td', { className: 'ofm_num' }, Number.isFinite(entry.cacheReadTokens) ? fmtInt(entry.cacheReadTokens) : '—'),
-                h('td', { className: 'ofm_num' }, h('b', null, fmtInt(entry.inputTokens + entry.outputTokens))))))))) : null,
+                h('td', null, entry.error ? h('span', { className: 'wbd_badge unavailable', title: entry.error }, t('log.failed')) : h('span', { className: 'wbd_badge available' }, t('log.ok'))),
+                h('td', { className: 'wbd_num' }, fmtMs(entry.durationMs)),
+                h('td', { className: 'wbd_num' }, fmtMs(entry.ttftMs)),
+                h('td', { className: 'wbd_num' }, fmtTps(entry.tps)),
+                h('td', { className: 'wbd_num' }, fmtInt(entry.inputTokens)),
+                h('td', { className: 'wbd_num' }, fmtInt(entry.outputTokens)),
+                h('td', { className: 'wbd_num' }, Number.isFinite(entry.reasoningTokens) ? fmtInt(entry.reasoningTokens) : '—'),
+                h('td', { className: 'wbd_num' }, Number.isFinite(entry.cacheReadTokens) ? fmtInt(entry.cacheReadTokens) : '—'),
+                h('td', { className: 'wbd_num' }, h('b', null, fmtInt(entry.inputTokens + entry.outputTokens))))))))) : null,
         loaded ? h(Section, { title: t('dash.accountsTitle'), hint: t('dash.accountsHint') },
-          accounts.length === 0 ? h('p', { className: 'ofm_note' }, t('dash.empty'))
-            : h('div', { className: 'ofm_tablewrap' }, h('table', { className: 'ofm_table' },
+          accounts.length === 0 ? h('p', { className: 'wbd_note' }, t('dash.empty'))
+            : h('div', { className: 'wbd_tablewrap' }, h('table', { className: 'wbd_table' },
               h('thead', null, h('tr', null,
                 h('th', { key: 'account' }, t('log.account')),
                 h('th', { key: 'chan' }, t('chan.titleSingle')),
@@ -221,16 +221,16 @@
               h('tbody', null, accounts.sort((a, b) => b.requests - a.requests).map((row, index) => h('tr', { key: index },
                 h('td', null, h('b', null, row.accountId || t('log.unattributed'))),
                 h('td', null, row.provider),
-                h('td', { className: 'ofm_num' }, fmtInt(row.requests)),
-                h('td', { className: 'ofm_num' }, fmtInt(row.inputTokens + row.outputTokens)),
-                h('td', { className: 'ofm_num' }, fmtInt(row.inputTokens)),
-                h('td', { className: 'ofm_num' }, fmtInt(row.outputTokens)),
-                h('td', { className: 'ofm_num' }, fmtInt(row.reasoningTokens)),
-                h('td', { className: 'ofm_num' }, fmtInt(row.cacheReadTokens)),
+                h('td', { className: 'wbd_num' }, fmtInt(row.requests)),
+                h('td', { className: 'wbd_num' }, fmtInt(row.inputTokens + row.outputTokens)),
+                h('td', { className: 'wbd_num' }, fmtInt(row.inputTokens)),
+                h('td', { className: 'wbd_num' }, fmtInt(row.outputTokens)),
+                h('td', { className: 'wbd_num' }, fmtInt(row.reasoningTokens)),
+                h('td', { className: 'wbd_num' }, fmtInt(row.cacheReadTokens)),
                 h('td', null, (row.models ?? []).slice().sort((a, b) => ((b.inputTokens ?? 0) + (b.outputTokens ?? 0)) - ((a.inputTokens ?? 0) + (a.outputTokens ?? 0))).slice(0, 2).map(model => `${model.model} · ${fmtInt((model.inputTokens ?? 0) + (model.outputTokens ?? 0))}`).join('，') || '—'))))))) : null,
         loaded ? h(Section, { title: t('dash.modelsTitle'), hint: t('dash.modelsHint') },
-          models.length === 0 ? h('p', { className: 'ofm_note' }, t('dash.empty'))
-            : h('div', { className: 'ofm_tablewrap' }, h('table', { className: 'ofm_table' },
+          models.length === 0 ? h('p', { className: 'wbd_note' }, t('dash.empty'))
+            : h('div', { className: 'wbd_tablewrap' }, h('table', { className: 'wbd_table' },
               h('thead', null, h('tr', null,
                 h('th', { key: 'model' }, t('log.model')),
                 h('th', { key: 'chan' }, t('chan.titleSingle')),
@@ -245,14 +245,14 @@
               h('tbody', null, models.map(row => h('tr', { key: row.model },
                 h('td', null, h('b', null, row.model)),
                 h('td', null, row.providers.join('，')),
-                h('td', { className: 'ofm_num' }, fmtInt(row.requests)),
-                h('td', { className: 'ofm_num' }, row.errors > 0 ? h('span', { className: 'ofm_badge unavailable' }, fmtInt(row.errors)) : fmtInt(0)),
-                h('td', { className: 'ofm_num' }, fmtInt(row.inputTokens + row.outputTokens)),
-                h('td', { className: 'ofm_num' }, `${fmtInt(row.inputTokens)} / ${fmtInt(row.outputTokens)} / ${fmtInt(row.reasoningTokens)}`),
-                h('td', { className: 'ofm_num' }, fmtMs(row.avgTtftMs)),
-                h('td', { className: 'ofm_num' }, fmtTps(row.avgTps)),
-                h('td', { className: 'ofm_num' }, fmtPct(row.cacheReadTokens, row.inputTokens + row.cacheReadTokens)),
-                h('td', { className: 'ofm_num' }, `${fmtPct(row.inputTokens + row.outputTokens, tokenTotal)}`))))))) : null)
+                h('td', { className: 'wbd_num' }, fmtInt(row.requests)),
+                h('td', { className: 'wbd_num' }, row.errors > 0 ? h('span', { className: 'wbd_badge unavailable' }, fmtInt(row.errors)) : fmtInt(0)),
+                h('td', { className: 'wbd_num' }, fmtInt(row.inputTokens + row.outputTokens)),
+                h('td', { className: 'wbd_num' }, `${fmtInt(row.inputTokens)} / ${fmtInt(row.outputTokens)} / ${fmtInt(row.reasoningTokens)}`),
+                h('td', { className: 'wbd_num' }, fmtMs(row.avgTtftMs)),
+                h('td', { className: 'wbd_num' }, fmtTps(row.avgTps)),
+                h('td', { className: 'wbd_num' }, fmtPct(row.cacheReadTokens, row.inputTokens + row.cacheReadTokens)),
+                h('td', { className: 'wbd_num' }, `${fmtPct(row.inputTokens + row.outputTokens, tokenTotal)}`))))))) : null)
     }
 
     /** The log page: the same request ring, at full width and full detail. */

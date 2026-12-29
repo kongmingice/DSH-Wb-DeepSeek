@@ -160,7 +160,7 @@ export function createNativeProductModels({ candidate, snapshot, scopesOf, stats
               if (!entry) { entry = { model, scope, entries: [] }; models.set(id, entry) }
               entry.entries.push({ accountRef: account.accountRef, model })
             }
-          } catch (error) { logger.warn?.(`our-free-model: native catalog ${scope.packageId}/${scope.providerId} unavailable (${error.code ?? 'CATALOG_FAILED'})`) }
+          } catch (error) { logger.warn?.(`wb-deepseek: native catalog ${scope.packageId}/${scope.providerId} unavailable (${error.code ?? 'CATALOG_FAILED'})`) }
         }
       }
       if (!closed) {
@@ -179,7 +179,7 @@ export function createNativeProductModels({ candidate, snapshot, scopesOf, stats
     })().finally(() => { pending = undefined })
     return pending
   }
-  const unsubscribe = candidate.onChanged?.(() => refresh().catch(error => logger.warn?.(`our-free-model: native refresh failed (${error.code ?? 'CATALOG_FAILED'})`)))
+  const unsubscribe = candidate.onChanged?.(() => refresh().catch(error => logger.warn?.(`wb-deepseek: native refresh failed (${error.code ?? 'CATALOG_FAILED'})`)))
   return {
     handles: id => typeof id === 'string' && id.startsWith(prefix),
     catalog: () => catalog, refresh,
@@ -315,7 +315,7 @@ export function createNativeProductModels({ candidate, snapshot, scopesOf, stats
       } finally {
         attempt?.finish(failure)
         try { await stream?.return?.() } finally {
-          if (candidate.applyHooks) await candidate.applyHooks(hookEvent('response', {}), { ...hookContext, phase: 'cleanup', signal: undefined, success: ok }).catch(error => logger.warn?.(`our-free-model: native hook cleanup failed (${error.code ?? 'HOOK_CLEANUP_FAILED'})`))
+          if (candidate.applyHooks) await candidate.applyHooks(hookEvent('response', {}), { ...hookContext, phase: 'cleanup', signal: undefined, success: ok }).catch(error => logger.warn?.(`wb-deepseek: native hook cleanup failed (${error.code ?? 'HOOK_CLEANUP_FAILED'})`))
           if (dispatched && stats && request.recordUsage !== false) recordUsage(stats, { at: started, model: publicId(binding.scope, activeModel.id), accountRef, ok, input: counts.input_tokens ?? 0, output: counts.output_tokens ?? 0, reasoning: counts.reasoning_tokens ?? 0, cacheRead: counts.cache_read_tokens ?? 0, cacheWrite: counts.cache_write_tokens ?? 0, noUsage: !Object.keys(counts).length, origin, elapsedMs: Date.now() - started, aborted: request.signal?.aborted === true })
           if (dispatched && stats && request.recordTurn !== false) recordTurn(stats, { at: started, model: request.model, ok, recovered: false, attempts: 1, origin })
         }

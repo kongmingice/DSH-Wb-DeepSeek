@@ -68,122 +68,122 @@
           id, label: CAPABILITY_TAGS[id].label(), title: CAPABILITY_TAGS[id].title(),
         }).filter(tag => tag !== null)
         : undefined
-      return h('article', { className: 'ofm_card' + (dim ? ' dim' : '') + (m.pinned === true ? ' pinned' : '') },
+      return h('article', { className: 'wbd_card' + (dim ? ' dim' : '') + (m.pinned === true ? ' pinned' : '') },
         // Two rows, not one: the chips row carries the channel tag and the
         // badges, and the model name gets a full-width row of its own. They
         // used to share one flex line, where the name was the only child that
         // could shrink — so a card with EAC + NEW + 爆 + a status badge left it
         // about seven pixels and the name rendered as "EA…". A name is the one
         // thing on the card that must never be the thing that gives way.
-        h('div', { className: 'ofm_cardhead' },
-          sourceLabel ? h('span', { className: 'ofm_chantag' }, sourceLabel) : null,
-          m.channel === 'eac' ? h('span', { className: 'ofm_chantag', title: t('tag.eacChannel') }, 'EAC') : null,
-          cardLocked ? h('span', { className: 'ofm_chantag', title: isEacModels || isNvidiaNim ? t('eacModels.lockedTitle') : t('eac.lockedTitle') }, '🔒') : null,
-          m.channel === 'kilo' ? h('span', { className: 'ofm_chantag', title: t('tag.kiloChannel') }, 'Kilo') : null,
-          m.isNew === true ? h('span', { className: 'ofm_newtag', title: t('tag.newTitle') }, t('tag.new')) : null,
-          m.hot === true ? h('span', { className: 'ofm_hottag', title: t('tag.hotTitle') }, t('tag.hot')) : null,
+        h('div', { className: 'wbd_cardhead' },
+          sourceLabel ? h('span', { className: 'wbd_chantag' }, sourceLabel) : null,
+          m.channel === 'eac' ? h('span', { className: 'wbd_chantag', title: t('tag.eacChannel') }, 'EAC') : null,
+          cardLocked ? h('span', { className: 'wbd_chantag', title: isEacModels || isNvidiaNim ? t('eacModels.lockedTitle') : t('eac.lockedTitle') }, '🔒') : null,
+          m.channel === 'kilo' ? h('span', { className: 'wbd_chantag', title: t('tag.kiloChannel') }, 'Kilo') : null,
+          m.isNew === true ? h('span', { className: 'wbd_newtag', title: t('tag.newTitle') }, t('tag.new')) : null,
+          m.hot === true ? h('span', { className: 'wbd_hottag', title: t('tag.hotTitle') }, t('tag.hot')) : null,
           eacRegionUnavailable
-            ? h('span', { className: 'ofm_badge region-blocked', title: t('eac.pillUnreachable') }, t('eac.regionUnavailable'))
-            : h('span', { className: 'ofm_badge ' + (listed ? 'unknown' : m.availability), title: listed ? t('hint.listed') : undefined }, listed ? t('state.listed') : t(stateKey))),
-        h('div', { className: 'ofm_cardname', title: eacDisplayName(m.name) }, eacDisplayName(m.name)),
-        h('div', { className: 'ofm_id', title: eacDisplayName(m.id, m.channel === 'eac') }, eacDisplayName(m.label ?? m.id, m.channel === 'eac')),
-        h('div', { className: 'ofm_tags' },
-          m.hiddenByUser === true ? h('span', { className: 'ofm_tag' }, t('visibility.hidden')) : null,
-          m.hiddenByAllowlist === true ? h('span', { className: 'ofm_tag' }, t('visibility.notSelected')) : null,
-          m.hiddenByLane === true ? h('span', { className: 'ofm_tag' }, t('visibility.laneHidden')) : null,
-          m.fast === true ? h('span', { className: 'ofm_tag fast', title: t('tag.fastTitle') }, t('tag.fast')) : null,
-          h('span', { className: 'ofm_tag' }, m.vision ? t('tag.vision') : t('tag.text')),
-          m.reasoning ? h('span', { className: 'ofm_tag' }, m.canDisableThinking === false ? t('tag.thinkingShared') : t('tag.thinking')) : null,
-          h('span', { className: 'ofm_tag' }, `${t('tag.context')} ${m.contextWindow > 0 ? kilo(m.contextWindow) : '—'}`),
-          h('span', { className: 'ofm_tag' }, `${t('tag.output')} ${m.maxOutput > 0 ? kilo(m.maxOutput) : '—'}`),
+            ? h('span', { className: 'wbd_badge region-blocked', title: t('eac.pillUnreachable') }, t('eac.regionUnavailable'))
+            : h('span', { className: 'wbd_badge ' + (listed ? 'unknown' : m.availability), title: listed ? t('hint.listed') : undefined }, listed ? t('state.listed') : t(stateKey))),
+        h('div', { className: 'wbd_cardname', title: eacDisplayName(m.name) }, eacDisplayName(m.name)),
+        h('div', { className: 'wbd_id', title: eacDisplayName(m.id, m.channel === 'eac') }, eacDisplayName(m.label ?? m.id, m.channel === 'eac')),
+        h('div', { className: 'wbd_tags' },
+          m.hiddenByUser === true ? h('span', { className: 'wbd_tag' }, t('visibility.hidden')) : null,
+          m.hiddenByAllowlist === true ? h('span', { className: 'wbd_tag' }, t('visibility.notSelected')) : null,
+          m.hiddenByLane === true ? h('span', { className: 'wbd_tag' }, t('visibility.laneHidden')) : null,
+          m.fast === true ? h('span', { className: 'wbd_tag fast', title: t('tag.fastTitle') }, t('tag.fast')) : null,
+          h('span', { className: 'wbd_tag' }, m.vision ? t('tag.vision') : t('tag.text')),
+          m.reasoning ? h('span', { className: 'wbd_tag' }, m.canDisableThinking === false ? t('tag.thinkingShared') : t('tag.thinking')) : null,
+          h('span', { className: 'wbd_tag' }, `${t('tag.context')} ${m.contextWindow > 0 ? kilo(m.contextWindow) : '—'}`),
+          h('span', { className: 'wbd_tag' }, `${t('tag.output')} ${m.maxOutput > 0 ? kilo(m.maxOutput) : '—'}`),
           rung === undefined ? null
-            : h('span', { className: 'ofm_tag', title: t('tag.rungTitle').replace('{ladder}', m.budgets.map(row => `${row.name} ${kilo(row.tokens)}`).join(' · ')) },
+            : h('span', { className: 'wbd_tag', title: t('tag.rungTitle').replace('{ladder}', m.budgets.map(row => `${row.name} ${kilo(row.tokens)}`).join(' · ')) },
               `${t('tag.rung')} ${kilo(rung.tokens)}`),
           levels === undefined ? null
-            : h('span', { className: 'ofm_tag', title: t('tag.levelsTitle') }, `${t('tag.levels')} ${levels}`)),
+            : h('span', { className: 'wbd_tag', title: t('tag.levelsTitle') }, `${t('tag.levels')} ${levels}`)),
         // Capability tags answer a different question from the spec tags above:
         // those say "how big are its limits", these say "what is it good at"
         // (issue #869). Derived from the entry's own fields by
         // `capabilityTagsOf`, so a model with no declared facts gets no claim.
-        capabilityTags === undefined ? null : h('div', { className: 'ofm_tags ofm_captags' },
-          h('span', { className: 'ofm_caplabel' }, t('tag.capabilities')),
+        capabilityTags === undefined ? null : h('div', { className: 'wbd_tags wbd_captags' },
+          h('span', { className: 'wbd_caplabel' }, t('tag.capabilities')),
           capabilityTags.map(tag => h('span', {
-            className: `ofm_tag cap ${tag.id}`,
+            className: `wbd_tag cap ${tag.id}`,
             key: tag.id,
             title: tag.title,
           }, tag.label))),
         m.channel === 'eac' && locked === true
           ? h(Fragment, null,
-            h('p', { className: 'ofm_note' }, t('eac.lockedNote')),
-            eacLogin === undefined ? null : h('div', { className: 'ofm_row' },
+            h('p', { className: 'wbd_note' }, t('eac.lockedNote')),
+            eacLogin === undefined ? null : h('div', { className: 'wbd_row' },
               h(Button, { kind: 'primary', disabled: eacLogin.busy || eacLogin.pending !== null, onClick: eacLogin.login },
                 eacLogin.busy ? t('eac.starting') : t('eac.login'))))
           : null,
         (isEacModels && eacModelsLocked === true) || (isNvidiaNim && nvidiaNimLocked === true)
           ? h(Fragment, null,
-            h('p', { className: 'ofm_note' }, t('eacModels.lockedNote')),
-            h('div', { className: 'ofm_row' },
+            h('p', { className: 'wbd_note' }, t('eacModels.lockedNote')),
+            h('div', { className: 'wbd_row' },
               eacLogin === undefined ? null : h(Button, {
                 kind: 'primary', disabled: eacLogin.busy || eacLogin.pending !== null, onClick: eacLogin.login,
               }, eacLogin.busy ? t('eac.starting') : t('eac.login')),
               h(StarButton, { t })))
           : null,
-        listed ? h('p', { className: 'ofm_note' }, t('hint.listed'))
-          : manual && m.availability !== 'available' ? h('p', { className: 'ofm_note' }, m.detail || t(stateKey))
-          : m.availability === 'region-blocked' ? h('p', { className: 'ofm_note' }, t('hint.region'))
+        listed ? h('p', { className: 'wbd_note' }, t('hint.listed'))
+          : manual && m.availability !== 'available' ? h('p', { className: 'wbd_note' }, m.detail || t(stateKey))
+          : m.availability === 'region-blocked' ? h('p', { className: 'wbd_note' }, t('hint.region'))
           : m.availabilityState === 'transport-unavailable'
-            ? h('p', { className: 'ofm_note' }, m.detail || t('hint.transportUnavailable'))
-          : m.availability === 'unknown' ? h('p', { className: 'ofm_note' }, t('hint.unknown'))
-            : m.availability === 'unavailable' ? h('p', { className: 'ofm_note', title: m.detail ?? '' }, t('hint.hidden'))
-              : h('div', { className: 'ofm_metrics' },
+            ? h('p', { className: 'wbd_note' }, m.detail || t('hint.transportUnavailable'))
+          : m.availability === 'unknown' ? h('p', { className: 'wbd_note' }, t('hint.unknown'))
+            : m.availability === 'unavailable' ? h('p', { className: 'wbd_note', title: m.detail ?? '' }, t('hint.hidden'))
+              : h('div', { className: 'wbd_metrics' },
                 m.ttftMs === undefined || m.ttftMs === 0 ? null : h('span', null, t('tag.latency'), ' ', h('b', null, Math.round(m.ttftMs)), ' ms'),
                 h('span', null, manual ? t('pref.measuredAt') : t('pref.probedAt'), ' ', h('b', null, ago(m.probedAt, t.locale)))),
-        m.canDisableThinking === false ? h('p', { className: 'ofm_note' }, t('hint.sharedBudget')) : null,
+        m.canDisableThinking === false ? h('p', { className: 'wbd_note' }, t('hint.sharedBudget')) : null,
         perf === undefined || perf.settling === true ? null : h(Fragment, null,
           // The site's own performance strip, reproduced: a 24-tick success bar
           // under its rate, then latency and throughput, then 详情. The bar is
           // the whole point — it shows the shape of the day, not just its
           // average, so a model that was fine this morning and is failing now
           // cannot hide behind a healthy-looking mean.
-          h('div', { className: 'ofm_perf' },
-            h('dl', { className: 'ofm_perfstats' },
-              h('div', { className: 'ofm_perfcol status' },
-                h('dt', { className: 'ofm_perflabel', title: t('perf.rateTitle') },
+          h('div', { className: 'wbd_perf' },
+            h('dl', { className: 'wbd_perfstats' },
+              h('div', { className: 'wbd_perfcol status' },
+                h('dt', { className: 'wbd_perflabel', title: t('perf.rateTitle') },
                   h('span', null, t('perf.rate')),
-                  h('span', { className: 'ofm_perfnum' }, `${perf.rate.toFixed(2)}%`)),
-                h('dd', { className: 'ofm_perfbars', title: t('perf.barsTitle'), role: 'img',
+                  h('span', { className: 'wbd_perfnum' }, `${perf.rate.toFixed(2)}%`)),
+                h('dd', { className: 'wbd_perfbars', title: t('perf.barsTitle'), role: 'img',
                   'aria-label': t('perf.barsTitle') },
                   (perf.ticks ?? []).map((tick, i) => h('span', {
-                    key: i, className: 'ofm_perfbar ' + perfTone(tick),
+                    key: i, className: 'wbd_perfbar ' + perfTone(tick),
                   })))),
-              h('div', { className: 'ofm_perfcol value' },
-                h('dt', { className: 'ofm_perflabel' }, t('perf.latency')),
-                h('dd', { className: 'ofm_perfnum wide' }, formatLatency(perf.latencyMs))),
-              h('div', { className: 'ofm_perfcol value' },
-                h('dt', { className: 'ofm_perflabel' }, t('perf.speed')),
-                h('dd', { className: 'ofm_perfnum wide' }, formatSpeed(perf.speed)))),
+              h('div', { className: 'wbd_perfcol value' },
+                h('dt', { className: 'wbd_perflabel' }, t('perf.latency')),
+                h('dd', { className: 'wbd_perfnum wide' }, formatLatency(perf.latencyMs))),
+              h('div', { className: 'wbd_perfcol value' },
+                h('dt', { className: 'wbd_perflabel' }, t('perf.speed')),
+                h('dd', { className: 'wbd_perfnum wide' }, formatSpeed(perf.speed)))),
             h('button', {
-              type: 'button', className: 'ofm_perfmore', 'aria-expanded': perfOpen ? 'true' : 'false',
+              type: 'button', className: 'wbd_perfmore', 'aria-expanded': perfOpen ? 'true' : 'false',
               onClick: () => setPerfOpen(open => !open),
-            }, perfOpen ? t('perf.less') : t('perf.more'), h('span', { className: 'ofm_perfchev' }, perfOpen ? '▴' : '▾')),
+            }, perfOpen ? t('perf.less') : t('perf.more'), h('span', { className: 'wbd_perfchev' }, perfOpen ? '▴' : '▾')),
             // The window the figures describe. Without it a reader has to guess
             // whether "92%" is this hour or the whole day — and the bar's shape
             // is only meaningful once you know how far back it reaches.
-            h('p', { className: 'ofm_perfnote' },
+            h('p', { className: 'wbd_perfnote' },
               t('perf.windowNote').replace('{h}', String(perf.windowHours ?? 24)))),
           perfOpen ? h(PerfCharts, { modelId: m.id, t }) : null),
-        onVisibility === undefined ? null : h('div', { className: 'ofm_sec' },
+        onVisibility === undefined ? null : h('div', { className: 'wbd_sec' },
           h(Switch, { checked: visibleChoice, label: t('visibility.showModel'),
             disabled: busy || blockedByBroadRule, onChange: () => onVisibility(m) }),
-          m.hiddenByGroup === true ? h('p', { className: 'ofm_note' }, t('visibility.groupHidden')) : null,
-          m.hiddenByLane === true ? h('p', { className: 'ofm_note' }, t('visibility.laneHidden')) : null,
-          m.hiddenByUser === true && (m.visibleIds ?? []).length > 0 ? h('p', { className: 'ofm_note' }, t('visibility.selectedBlocked')) : null),
-        onBench === undefined ? null : h('div', { className: 'ofm_row' },
+          m.hiddenByGroup === true ? h('p', { className: 'wbd_note' }, t('visibility.groupHidden')) : null,
+          m.hiddenByLane === true ? h('p', { className: 'wbd_note' }, t('visibility.laneHidden')) : null,
+          m.hiddenByUser === true && (m.visibleIds ?? []).length > 0 ? h('p', { className: 'wbd_note' }, t('visibility.selectedBlocked')) : null),
+        onBench === undefined ? null : h('div', { className: 'wbd_row' },
           bench?.running && bench.cancel
             ? h(Button, { key: 'cancel', kind: 'ghost', onClick: bench.cancel, 'aria-label': `${t('bench.cancel')} · ${m.name || m.id}` }, t('bench.cancel'))
             : h(Button, { key: 'test', disabled: bench?.running === true || cardLocked || benchBlocked, onClick: () => onBench(m),
               'aria-label': `${t('bench.run')} · ${m.name || m.id}` }, t('bench.run')),
-          h('span', { className: 'ofm_note', role: 'status', style: { overflowWrap: 'anywhere' } }, bench?.running ? t('bench.running') : bench?.result)))
+          h('span', { className: 'wbd_note', role: 'status', style: { overflowWrap: 'anywhere' } }, bench?.running ? t('bench.running') : bench?.result)))
     }
 
     /**
@@ -219,21 +219,21 @@
     function PerfCharts(props) {
       const { modelId, t } = props
       const { status, series } = usePerfSeries(modelId, true)
-      if (status === 'loading') return h('p', { className: 'ofm_perfnote' }, t('perf.loading'))
-      if (series === null) return h('p', { className: 'ofm_perfnote' }, t('perf.noSeries'))
-      return h('div', { className: 'ofm_charts' },
-        h('div', { className: 'ofm_chartblock' },
-          h('div', { className: 'ofm_charthead' },
-            h('span', { className: 'ofm_charttitle' }, t('perf.latencyTrend')),
-            h('span', { className: 'ofm_chartsub' }, t('perf.latencySub'))),
+      if (status === 'loading') return h('p', { className: 'wbd_perfnote' }, t('perf.loading'))
+      if (series === null) return h('p', { className: 'wbd_perfnote' }, t('perf.noSeries'))
+      return h('div', { className: 'wbd_charts' },
+        h('div', { className: 'wbd_chartblock' },
+          h('div', { className: 'wbd_charthead' },
+            h('span', { className: 'wbd_charttitle' }, t('perf.latencyTrend')),
+            h('span', { className: 'wbd_chartsub' }, t('perf.latencySub'))),
           h(PerfTrendChart, {
             points: series, pick: point => point.latencyMs, min: 0, unit: ' ms',
             color: '#2563eb', t, label: t('perf.latencyTrend'),
           })),
-        h('div', { className: 'ofm_chartblock' },
-          h('div', { className: 'ofm_charthead' },
-            h('span', { className: 'ofm_charttitle' }, t('perf.rateTrend')),
-            h('span', { className: 'ofm_chartsub' }, t('perf.rateSub'))),
+        h('div', { className: 'wbd_chartblock' },
+          h('div', { className: 'wbd_charthead' },
+            h('span', { className: 'wbd_charttitle' }, t('perf.rateTrend')),
+            h('span', { className: 'wbd_chartsub' }, t('perf.rateSub'))),
           h(PerfTrendChart, {
             points: series, pick: point => point.rate, min: 0, max: 100, unit: '%',
             color: '#10b981', t, label: t('perf.rateTrend'),
@@ -282,7 +282,7 @@
       const H = 116
       const pad = { left: 34, right: 6, top: 8, bottom: 18 }
       const rows = points.filter(point => pick(point) !== null && pick(point) !== undefined)
-      if (rows.length < 2) return h('p', { className: 'ofm_perfnote' }, t('perf.noSeries'))
+      if (rows.length < 2) return h('p', { className: 'wbd_perfnote' }, t('perf.noSeries'))
       const lo = min === undefined ? 0 : min
       const hi = max === undefined ? Math.max(...rows.map(pick)) : max
       // Five gridlines on a round ladder, the way the site labels its axis
@@ -302,23 +302,23 @@
         const d = new Date(ts * 1000)
         return `${String(d.getHours()).padStart(2, '0')}:00`
       }
-      return h('svg', { className: 'ofm_chart', viewBox: `0 0 ${W} ${H}`, role: 'img',
+      return h('svg', { className: 'wbd_chart', viewBox: `0 0 ${W} ${H}`, role: 'img',
         'aria-label': props.label },
         ticks.map((tick, i) => h('g', { key: i },
           h('line', { x1: pad.left, x2: W - pad.right, y1: y(tick), y2: y(tick),
-            className: 'ofm_chartgrid', strokeDasharray: i === 0 ? undefined : '3 3' }),
-          h('text', { x: pad.left - 5, y: y(tick) + 3, className: 'ofm_chartaxis', textAnchor: 'end' },
+            className: 'wbd_chartgrid', strokeDasharray: i === 0 ? undefined : '3 3' }),
+          h('text', { x: pad.left - 5, y: y(tick) + 3, className: 'wbd_chartaxis', textAnchor: 'end' },
             tickLabel(tick)))),
         h('path', { d: path, fill: 'none', stroke: color, strokeWidth: 1.6,
           strokeLinejoin: 'round', strokeLinecap: 'round' }),
         rows.map((point, i) => h('circle', {
           key: i, cx: x(i), cy: y(pick(point)), r: 1.9,
           fill: tone === undefined ? color : tone(point),
-          className: 'ofm_chartdot',
+          className: 'wbd_chartdot',
         })),
         // Four hour labels across the window, as the site spaces them.
         [0, Math.floor(rows.length / 3), Math.floor((rows.length * 2) / 3), rows.length - 1].map((idx, i) => h('text', {
-          key: `x${i}`, x: x(idx), y: H - 5, className: 'ofm_chartaxis',
+          key: `x${i}`, x: x(idx), y: H - 5, className: 'wbd_chartaxis',
           textAnchor: i === 0 ? 'start' : i === 3 ? 'end' : 'middle',
         }, hourLabel(rows[idx].ts))))
     }

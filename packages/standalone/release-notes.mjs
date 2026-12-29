@@ -1,7 +1,7 @@
 // The same search order is used by release jobs, the plugin, and the desktop
 // fallback. Release introductions are public product copy: model channels and
 // upstream provider brands must never be shown in them.
-export const RELEASE_REPOSITORY = 'Ebony-Vinyl/dsh-our-free-model'
+export const RELEASE_REPOSITORY = 'kongmingice/Wb-DeepSeek'
 
 const RELEASE_VERSION = /^[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.+-]+)?$/
 const MAX_NOTES_BYTES = 128 * 1024
@@ -210,7 +210,7 @@ export async function fetchReleaseNotes(tag, {
         redirect: 'error', signal: requestSignal,
         headers: {
           accept: source.kind === 'release' ? 'application/vnd.github+json' : 'text/plain, text/markdown;q=0.9, */*;q=0.1',
-          'user-agent': 'our-free-model-release-notes',
+          'user-agent': 'wb-deepseek-release-notes',
         },
       })
       if (!response.ok) {

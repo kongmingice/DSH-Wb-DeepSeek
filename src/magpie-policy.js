@@ -20,7 +20,7 @@
  * "WorkBuddy".
  */
 
-const DENIED_IDS = new Set(['workbuddy', 'workbuddy-ai', 'huaweicloud', 'codebuddy', 'codebuddy-cn', 'codearts'])
+const DENIED_IDS = new Set(['wb-buddy', 'wb-workbuddy', 'workbuddy', 'workbuddy-ai', 'huaweicloud', 'codebuddy', 'codebuddy-cn', 'codearts'])
 // Aliases, not a product name filter: every spelling a package, preset, agent
 // or provider row could carry for one of these channels. "CodeArts" is Huawei
 // Cloud's own coding plan, served by a community plugin rather than a preset.
