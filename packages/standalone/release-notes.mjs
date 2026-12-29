@@ -1,7 +1,7 @@
 // The same search order is used by release jobs, the plugin, and the desktop
 // fallback. Release introductions are public product copy: model channels and
 // upstream provider brands must never be shown in them.
-export const RELEASE_REPOSITORY = 'kongmingice/Wb-DeepSeek'
+export const RELEASE_REPOSITORY = 'kongmingice/DSH-Wb-DeepSeek'
 
 const RELEASE_VERSION = /^[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.+-]+)?$/
 const MAX_NOTES_BYTES = 128 * 1024

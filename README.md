@@ -35,7 +35,7 @@ Wb-DeepSeek 是基于 Our Free Model 移植修改的 DeepSeek Harness（DSH）�
 
 ## 下载
 
-安装包与校验文件见 [Releases](https://github.com/kongmingice/Wb-DeepSeek/releases)。
+安装包与校验文件见 [Releases](https://github.com/kongmingice/DSH-Wb-DeepSeek/releases)。
 
 ## 安装与使用
 

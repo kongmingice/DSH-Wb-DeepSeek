@@ -47,7 +47,7 @@ import {
 export { backupPackage, restoreBackup, listPackageFiles, installStaged, verifyInstalled } from './upgrade-files.js'
 export { stableStringify }
 
-const REPO = 'kongmingice/Wb-DeepSeek'
+const REPO = 'kongmingice/DSH-Wb-DeepSeek'
 /** This package's own name, as a package manager records it in the profile. */
 const PACKAGE_NAME = 'dsh-wb-deepseek'
 

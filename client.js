@@ -7399,7 +7399,7 @@ html[data-wbd-quality="low"] .wbd_root::before{content:none!important}
     }
 
     function releaseUrl(version) {
-      return 'https://github.com/kongmingice/Wb-DeepSeek/releases/tag/release-' + encodeURIComponent(version)
+      return 'https://github.com/kongmingice/DSH-Wb-DeepSeek/releases/tag/release-' + encodeURIComponent(version)
     }
 
     let activeUpdatePrompt
@@ -8576,7 +8576,7 @@ html[data-wbd-quality="low"] .wbd_root::before{content:none!important}
         },
       }
     }
-    const POOL_REPO_URL = 'https://github.com/kongmingice/Wb-DeepSeek'
+    const POOL_REPO_URL = 'https://github.com/kongmingice/DSH-Wb-DeepSeek'
     const FISH_PATH = 'M1 7c2.5-3.5 7-5 11-3.2L18.5 1v12L12 10.2C8 12 3.5 10.5 1 7zm16.4 0l5.1-3.4v6.8L17.4 7zM8.4 5.6a1 1 0 11-2 0 1 1 0 012 0z'
 
     /**
@@ -8994,7 +8994,7 @@ html[data-wbd-quality="low"] .wbd_root::before{content:none!important}
       if (auth === undefined) return h('p', { className: 'wbd_note' }, t('loading'))
       if (auth.available === false && !auth.unverified) return h(Fragment, null,
         h('p', { className: 'wbd_note' }, t('eac.noLane')), h(EacNetworkDiagnostics, { t, auth, eacLogin, settings }))
-      const repo = auth.repo !== undefined && auth.repo !== '' ? auth.repo : 'kongmingice/Wb-DeepSeek'
+      const repo = auth.repo !== undefined && auth.repo !== '' ? auth.repo : 'kongmingice/DSH-Wb-DeepSeek'
       return h(Fragment, null,
         h('div', { className: 'wbd_row' },
           eacStatusBadges(auth, t),

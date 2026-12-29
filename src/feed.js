@@ -41,7 +41,7 @@ import tls from 'node:tls'
 import { loadEacRootCa } from './eac.js'
 import { RELEASE_REPOSITORY, fetchReleaseNotes } from '../packages/standalone/release-notes.mjs'
 
-const REPO = 'kongmingice/Wb-DeepSeek'
+const REPO = 'kongmingice/DSH-Wb-DeepSeek'
 
 // Only use an announcement for the exact target version. The UI sanitizes
 // its HTML with the same allowlist as the announcement panel.

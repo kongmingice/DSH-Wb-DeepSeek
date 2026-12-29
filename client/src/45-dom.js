@@ -523,7 +523,7 @@
     }
 
     function releaseUrl(version) {
-      return 'https://github.com/kongmingice/Wb-DeepSeek/releases/tag/release-' + encodeURIComponent(version)
+      return 'https://github.com/kongmingice/DSH-Wb-DeepSeek/releases/tag/release-' + encodeURIComponent(version)
     }
 
     let activeUpdatePrompt
